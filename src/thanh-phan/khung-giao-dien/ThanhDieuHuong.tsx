@@ -3,19 +3,29 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { mucLuc } from '@/app/_trang-chu/noi-dung';
 
-const navLinks = [
-  { name: 'Trang chủ', href: '/' },
-  { name: 'Tra cứu', href: '/tracuu' },
-  { name: 'BXH tháng', href: '/bang-xep-hang' },
-  { name: 'Giới thiệu', href: '/gioi-thieu' },
-];
+const navLinks = mucLuc.map(muc => ({ id: muc.id, name: muc.ten, href: '/#' + muc.id }));
 
 export default function ThanhDieuHuong() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeId, setActiveId] = useState('');
+
+  // Sáng mục đang xem khi cuộn trang chủ
+  useEffect(() => {
+    if (pathname !== '/') return;
+    const sections = navLinks.map(link => document.getElementById(link.id)).filter((el): el is HTMLElement => el !== null);
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible[0]) setActiveId(visible[0].target.id);
+      else if (window.scrollY < 200) setActiveId('');
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    sections.forEach(section => observer.observe(section));
+    return () => observer.disconnect();
+  }, [pathname]);
 
   // Theo dõi cuộn trang: Cập nhật thanh tiến trình & trạng thái nổi của Header
   useEffect(() => {
@@ -83,12 +93,12 @@ export default function ThanhDieuHuong() {
         {/* MENU ĐIỀU HƯỚNG DESKTOP */}
         <nav className="hidden lg:flex items-center gap-1 rounded-full border border-sky-100 bg-white p-1 shadow-sm shadow-sky-900/5">
           {navLinks.map((link) => {
-            const isActive = pathname === link.href;
+            const isActive = pathname === '/' && activeId === link.id;
             return (
               <Link
                 key={link.name}
                 href={link.href}
-                aria-current={isActive ? 'page' : undefined}
+                aria-current={isActive ? 'location' : undefined}
                 className={`flex items-center whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-sky-600 ${
                   isActive
                     ? 'bg-sky-100 text-brand-strong'
@@ -151,12 +161,12 @@ export default function ThanhDieuHuong() {
         <div className="flex flex-col h-full justify-between px-6 py-6 overflow-y-auto">
           <nav className="flex flex-col space-y-2">
             {navLinks.map((link, idx) => {
-              const isActive = pathname === link.href || pathname.startsWith(link.href + '/');
+              const isActive = pathname === '/' && activeId === link.id;
               return (
                 <Link
                   key={link.name}
                   href={link.href}
-                aria-current={isActive ? 'page' : undefined}
+                  aria-current={isActive ? 'location' : undefined}
                   onClick={() => setMenuOpen(false)}
                   style={{
                     transitionDelay: menuOpen ? `${idx * 40}ms` : '0ms',

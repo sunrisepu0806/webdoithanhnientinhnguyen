@@ -5,12 +5,15 @@ import Link from 'next/link';
 import { MapPin, Mail, ChevronRight } from 'lucide-react';
 
 const quickLinks = [
-  { name: 'Trang chủ', href: '/' },
-  { name: 'Giới thiệu', href: '/gioi-thieu' },
+  { name: 'Giới thiệu', href: '/#gioi-thieu' },
+  { name: 'Các ban', href: '/#cac-ban' },
+  { name: 'Hoạt động', href: '/#hoat-dong' },
+  { name: 'BXH tháng', href: '/#bang-xep-hang' },
 ];
 
 const joinLinks = [
-  { name: 'Tra cứu sinh viên', href: '/tracuu' },
+  { name: 'Tra cứu thành viên', href: '/#tra-cuu' },
+  { name: 'Câu hỏi thường gặp', href: '/#lien-he' },
 ];
 
 export default function ChanTrang() {
@@ -76,10 +79,10 @@ export default function ChanTrang() {
               <p className="flex items-center gap-2.5">
                 <Mail size={16} className="text-inverse-link shrink-0" />
                 <a
-                  href="mailto:doithanhnientinhnguyenqnu23@gmail.com"
+                  href="mailto:doitntnqnu2023@gmail.com"
                   className="hover:text-inverse-link transition-colors truncate"
                 >
-                  doithanhnientinhnguyenqnu23@gmail.com
+                  doitntnqnu2023@gmail.com
                 </a>
               </p>
             </div>

@@ -36,7 +36,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="vi" style={{ colorScheme: 'light' }} className="light">
+    <html lang="vi" style={{ colorScheme: 'light' }} className="light" data-scroll-behavior="smooth">
       <body 
         style={{ colorScheme: 'light' }} 
         className="min-h-screen flex flex-col justify-between bg-white text-body-ink antialiased selection:bg-sky-700 selection:text-white"

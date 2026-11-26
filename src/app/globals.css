@@ -202,3 +202,37 @@ body {
 .custom-volunteer-popup .leaflet-popup-tip {
   background: white !important;
 }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes grow-up {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes grow-right {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* Trang mẫu /mau/*: tự dựng thanh điều hướng và chân trang riêng */
+body:has([data-trang-mau]) > :is(header, footer) {
+  display: none;
+}
+
+@keyframes chay-ngang {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes bong-benh {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
