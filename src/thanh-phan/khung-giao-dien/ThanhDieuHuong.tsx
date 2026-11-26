@@ -9,6 +9,7 @@ const navLinks = [
   { name: 'Tra cứu', href: '/tracuu' },
   { name: 'BXH tháng', href: '/bang-xep-hang' },
   { name: 'Giới thiệu', href: '/gioi-thieu' },
+  { name: 'Đăng nhập', href: '/dang-nhap' },
 ];
 
 export default function ThanhDieuHuong() {

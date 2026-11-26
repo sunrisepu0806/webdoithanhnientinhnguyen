@@ -30,6 +30,10 @@
 
 body { font-family: var(--font-sans); }
 
+body:has([data-member-app]) > :is(header, footer) {
+  display: none;
+}
+
 /* 1. KHÓA CHẶT CHẾ ĐỘ SÁNG TOÀN DIỆN */
 :root {
   color-scheme: light !important;
