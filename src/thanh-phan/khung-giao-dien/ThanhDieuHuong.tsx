@@ -76,7 +76,7 @@ export default function ThanhDieuHuong() {
           <div className="w-11 h-11 sm:w-12 sm:h-12 lg:size-10 flex items-center justify-center shrink-0 overflow-hidden rounded-full bg-white shadow-sm">
             <img
               src="/logo.png"
-              alt="Logo Đội TNTN QNU"
+              alt="Logo Đội Thanh Niên Tình Nguyện QNU"
               className="w-full h-full object-contain rounded-full transition-transform duration-300 group-hover:rotate-[-3deg]"
             />
           </div>

@@ -1,14 +1,15 @@
 // Nội dung của trang chủ. Số liệu, mốc thời gian và tên hoạt động lấy theo thông tin công khai của Đội.
 
 export const FANPAGE = 'https://www.facebook.com/DTNTNQNU/';
+export const EMAIL = 'doitntnqnu2023@gmail.com';
 
 export const mucLuc = [
-  { id: 'gioi-thieu', ten: 'Giới thiệu' },
-  { id: 'cac-ban', ten: 'Các ban' },
-  { id: 'hoat-dong', ten: 'Hoạt động' },
-  { id: 'bang-xep-hang', ten: 'BXH tháng' },
-  { id: 'tra-cuu', ten: 'Tra cứu' },
-  { id: 'lien-he', ten: 'Liên hệ' },
+  { id: 'ban-do', ten: 'Bản đồ' },
+  { id: 'nhat-ky', ten: 'Nhật ký' },
+  { id: 've-chung-to', ten: 'Về chúng tớ' },
+  { id: 'ho-chieu', ten: 'Hộ chiếu' },
+  { id: 'gcn', ten: 'GCN' },
+  { id: 'bang-vang', ten: 'Bảng vàng' },
 ] as const;
 
 export const thongTinDoi = [

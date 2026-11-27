@@ -8,7 +8,7 @@ export async function GET(request: Request) {
   url.searchParams.set('mssv',id);
   let payload;
   try {
-    const response = await fetch(url,{cache:'no-store'});
+    const response = await fetch(url,{next:{revalidate:300},signal:AbortSignal.timeout(10000)});
     if (!response.ok) throw new Error();
     payload = await response.json();
   } catch { return Response.json({error:'Chưa tải được dữ liệu.'},{status:503}); }

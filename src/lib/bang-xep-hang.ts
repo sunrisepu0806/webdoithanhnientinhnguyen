@@ -14,7 +14,7 @@ export function currentRankingMonth() {
 export async function loadRanking(month: string): Promise<{ rows: RankedRow[]; failed: boolean }> {
   let data: ApiRow[];
   try {
-    const response = await fetch('https://dtntnqnu.vercel.app/api/public/member-report?month=' + month, { next: { revalidate: 120 } });
+    const response = await fetch('https://dtntnqnu.vercel.app/api/public/member-report?month=' + month, { next: { revalidate: 600 }, signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error();
     data = (await response.json()).rows ?? [];
   } catch {

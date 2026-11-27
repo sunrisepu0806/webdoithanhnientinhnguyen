@@ -22,7 +22,7 @@ export const metadata: Metadata = {
         url: '/logo.png',
         width: 1200,
         height: 630,
-        alt: 'Logo Đội TNTN QNU',
+        alt: 'Logo Đội Thanh Niên Tình Nguyện QNU',
       },
     ],
     locale: 'vi_VN',

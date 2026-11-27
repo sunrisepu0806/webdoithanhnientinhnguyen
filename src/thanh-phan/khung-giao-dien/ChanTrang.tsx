@@ -5,15 +5,15 @@ import Link from 'next/link';
 import { MapPin, Mail, ChevronRight } from 'lucide-react';
 
 const quickLinks = [
-  { name: 'Giới thiệu', href: '/#gioi-thieu' },
-  { name: 'Các ban', href: '/#cac-ban' },
-  { name: 'Hoạt động', href: '/#hoat-dong' },
-  { name: 'BXH tháng', href: '/#bang-xep-hang' },
+  { name: 'Bản đồ tình nguyện', href: '/#ban-do' },
+  { name: 'Nhật ký thiện nguyện', href: '/#nhat-ky' },
+  { name: 'Về chúng tớ', href: '/#ve-chung-to' },
+  { name: 'Bảng vàng', href: '/#bang-vang' },
 ];
 
 const joinLinks = [
-  { name: 'Tra cứu thành viên', href: '/#tra-cuu' },
-  { name: 'Câu hỏi thường gặp', href: '/#lien-he' },
+  { name: 'Hộ chiếu tình nguyện', href: '/#ho-chieu' },
+  { name: 'Tra cứu giấy chứng nhận', href: '/#gcn' },
 ];
 
 export default function ChanTrang() {
@@ -32,13 +32,13 @@ export default function ChanTrang() {
               <div className="w-11 h-11 flex items-center justify-center shrink-0">
                 <img
                   src="/logo.png"
-                  alt="Logo Đội TNTN QNU"
+                  alt="Logo Đội Thanh Niên Tình Nguyện QNU"
                   className="w-full h-full object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-300"
                 />
               </div>
               <div className="leading-tight">
                 <p className="text-[10px] uppercase font-bold tracking-wider text-inverse-muted group-hover:text-white transition-colors">
-                  ĐỘI Thanh Niên Tình Nguyện QNU
+                  Đội Thanh Niên Tình Nguyện QNU
                 </p>
                 <p className="text-base font-black text-white tracking-tight group-hover:text-inverse-link transition-colors">
                   ĐẠI HỌC QUY NHƠN

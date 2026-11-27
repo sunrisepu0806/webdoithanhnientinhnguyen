@@ -1,4 +1,4 @@
-// Nhật ký thiện nguyện: 52 bài công khai trên fanpage Đội TNTN QNU (2023–2026), theo danh sách trên dtntnqnu.io.vn.
+// Nhật ký thiện nguyện: 52 bài công khai trên fanpage Đội Thanh Niên Tình Nguyện QNU (2023–2026), theo danh sách trên dtntnqnu.io.vn.
 export type BaiNhatKy = { ngay: string; chuongTrinh: string; tieuDe: string; link: string; video: boolean };
 
 export const nhatKy: BaiNhatKy[] = [

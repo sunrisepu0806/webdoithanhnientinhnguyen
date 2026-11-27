@@ -222,7 +222,7 @@ body {
   html { scroll-behavior: smooth; }
 }
 
-/* Trang mẫu /mau/*: tự dựng thanh điều hướng và chân trang riêng */
+/* Trang chủ kiểu sổ tay: tự dựng thanh điều hướng và chân trang riêng */
 body:has([data-trang-mau]) > :is(header, footer) {
   display: none;
 }
@@ -235,4 +235,27 @@ body:has([data-trang-mau]) > :is(header, footer) {
 @keyframes bong-benh {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
+}
+
+/* Hiệu ứng vẽ tay trên trang chủ */
+@keyframes lac {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+@keyframes nhap-nhay {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50% { transform: scale(1.18) rotate(18deg); opacity: 0.75; }
+}
+@keyframes tim-dap {
+  0%, 60%, 100% { transform: scale(1); }
+  15%, 35% { transform: scale(1.2); }
+}
+
+/* Hiệu ứng CSS chỉ chạy khi người xem bật nút "Hiệu ứng" (lớp .hieu-ung trên <html>) */
+@custom-variant hieu-ung (&:where(.hieu-ung, .hieu-ung *));
+
+@keyframes dua-dua {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
 }

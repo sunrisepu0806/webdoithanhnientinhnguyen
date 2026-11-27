@@ -6,10 +6,12 @@ const khongDangKy = () => () => {};
 import { AnimatePresence, MotionConfig, motion, type TargetAndTransition } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { DongBoLopHieuUng, useBatHieuUng } from './CheDoHieuUng';
 
-// Bọc cả trang: tự tắt chuyển động khi máy bật "giảm chuyển động".
+// Bọc cả trang: bật/tắt chuyển động theo nút "Hiệu ứng" (mặc định theo cài đặt máy).
 export function KhungChuyenDong({ children }: { children: ReactNode }) {
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+  const bat = useBatHieuUng();
+  return <MotionConfig reducedMotion={bat ? 'never' : 'always'}><DongBoLopHieuUng />{children}</MotionConfig>;
 }
 
 type Huong = 'len' | 'trai' | 'phai' | 'dau';
@@ -64,10 +66,10 @@ export function AnhPhongTo({ src, alt, className = '', chuThich }: { src: string
               transition={{ type: 'spring', stiffness: 220, damping: 26 }} />
             {chuThich && (
               <motion.p initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.15 } }} exit={{ opacity: 0 }}
-                className="rounded-full bg-white px-5 py-2 text-sm font-bold text-[#1e3a8a]">{chuThich}</motion.p>
+                className="rounded-full bg-white px-5 py-2 text-sm font-bold text-[#1f45b5]">{chuThich}</motion.p>
             )}
             <button type="button" aria-label="Đóng ảnh" onClick={() => setMo(false)}
-              className="absolute top-4 right-4 grid size-11 place-items-center rounded-full bg-white text-[#1e3a8a] shadow-lg transition hover:rotate-90">
+              className="absolute top-4 right-4 grid size-11 place-items-center rounded-full bg-white text-[#1f45b5] shadow-lg transition hover:rotate-90">
               <X size={20} />
             </button>
           </motion.div>
