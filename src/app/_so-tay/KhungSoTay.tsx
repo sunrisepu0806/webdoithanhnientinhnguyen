@@ -4,7 +4,6 @@ import { Heart, Mail, MapPin } from 'lucide-react';
 import { BoLocNetTay, Doodle } from './NetVe';
 import { HienDan, KhungChuyenDong } from './ChuyenDong';
 import MenuDiDong from './MenuDiDong';
-import { NutHieuUng } from './CheDoHieuUng';
 import { ChuNhay, ThanhTrenCung } from './HieuUng';
 import { EMAIL, FANPAGE } from '../_trang-chu/noi-dung';
 
@@ -70,7 +69,6 @@ export default function KhungSoTay({ children, trangChu = false }: { children: R
                 {menu.map(([id, ten]) => <a key={id} href={lienKet(id)} className={`text-[15px] font-bold tracking-wide whitespace-nowrap text-white/85 uppercase 2xl:text-base transition hover:text-white ${td}`}>{ten}</a>)}
               </nav>
               <div className="flex items-center gap-2">
-                <NutHieuUng chuDay={td} />
                 <MenuDiDong muc={mucMenu} chuDay={td} />
               </div>
             </div>
