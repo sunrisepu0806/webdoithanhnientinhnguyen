@@ -6,12 +6,12 @@ const khongDangKy = () => () => {};
 import { AnimatePresence, MotionConfig, motion, type TargetAndTransition } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import { DongBoLopHieuUng, useBatHieuUng } from './CheDoHieuUng';
+import { DoiLinkCu, DongBoLopHieuUng, useBatHieuUng } from './CheDoHieuUng';
 
 // Bọc cả trang: bật/tắt chuyển động theo nút "Hiệu ứng" (mặc định theo cài đặt máy).
 export function KhungChuyenDong({ children }: { children: ReactNode }) {
   const bat = useBatHieuUng();
-  return <MotionConfig reducedMotion={bat ? 'never' : 'always'}><DongBoLopHieuUng />{children}</MotionConfig>;
+  return <MotionConfig reducedMotion={bat ? 'never' : 'always'}><DongBoLopHieuUng /><DoiLinkCu />{children}</MotionConfig>;
 }
 
 type Huong = 'len' | 'trai' | 'phai' | 'dau';

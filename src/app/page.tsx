@@ -23,7 +23,7 @@ export default async function TrangChu() {
   return (
     <KhungSoTay trangChu>
       {/* BẢN ĐỒ */}
-      <section id="ban-do" className="scroll-mt-24 px-4 pt-2 pb-10 sm:px-6">
+      <section id="bando" className="scroll-mt-24 px-4 pt-2 pb-10 sm:px-6">
         <div className="mx-auto max-w-7xl">
           <div className="mb-4 text-center">
             <p className={`text-lg text-[#4a63a8] sm:text-xl ${tay}`}>Đội Thanh Niên Tình Nguyện QNU · Kết nối sức trẻ – Lan tỏa yêu thương</p>
@@ -37,7 +37,7 @@ export default async function TrangChu() {
       <SoiChi />
 
       {/* VỀ CHÚNG TỚ */}
-      <section id="ve-chung-to" className="scroll-mt-24 px-5 pb-20 sm:px-8">
+      <section id="vechungto" className="scroll-mt-24 px-5 pb-20 sm:px-8">
         <div className="mx-auto max-w-6xl">
           <TieuDe nho="Xin chào, tụi mình là…">Về chúng tớ</TieuDe>
           <HienDan className="mt-12"><TroiTheoCuon doTroi={28}>
@@ -127,7 +127,7 @@ export default async function TrangChu() {
       <BaoChi chuDay={td} chuTay={tay} />
 
       {/* NHẬT KÝ THIỆN NGUYỆN */}
-      <section id="nhat-ky" className="scroll-mt-24 px-5 pt-6 pb-20 sm:px-8">
+      <section id="nhatky" className="scroll-mt-24 px-5 pt-6 pb-20 sm:px-8">
         <div className="mx-auto max-w-6xl">
           <TieuDe nho="52 bài từ fanpage, 2023 – 2026">Nhật ký thiện nguyện</TieuDe>
           <HienDan tre={0.1} className="mt-10"><NhatKy chuDay={td} chuTay={tay} /></HienDan>
@@ -136,7 +136,7 @@ export default async function TrangChu() {
 
 
       {/* BẢNG VÀNG — TEM */}
-      <section id="bang-vang" className="scroll-mt-24">
+      <section id="bangvang" className="scroll-mt-24">
         <MepSong len mau="#1f45b5" />
         <div className="bg-[#1f45b5] px-5 py-16 sm:px-8">
           <div className="mx-auto max-w-5xl">
@@ -187,7 +187,7 @@ export default async function TrangChu() {
       </section>
 
       {/* HỘ CHIẾU — TRA CỨU */}
-      <section id="ho-chieu" className="scroll-mt-24 px-5 pt-16 pb-20 sm:px-8">
+      <section id="hochieu" className="scroll-mt-24 px-5 pt-16 pb-20 sm:px-8">
         <div className="mx-auto max-w-6xl">
           <TieuDe nho="Mở hộ chiếu của bạn ra xem nào">Hộ chiếu tình nguyện</TieuDe>
           <HienDan className="mt-10"><HoChieu chuDay={td} chuTay={tay} /></HienDan>

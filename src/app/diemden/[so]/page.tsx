@@ -36,7 +36,7 @@ export default async function TrangDiemDen({ params }: { params: Promise<{ so: s
     <KhungSoTay>
       <div className="px-5 pt-4 pb-16 sm:px-8">
         <div className="mx-auto max-w-6xl">
-          <Link href="/#ban-do" className={`inline-flex items-center gap-1.5 text-lg font-bold text-[#1f45b5] hover:underline ${td}`}>
+          <Link href="/#bando" className={`inline-flex items-center gap-1.5 text-lg font-bold text-[#1f45b5] hover:underline ${td}`}>
             <ArrowLeft aria-hidden="true" size={18} /> Về bản đồ
           </Link>
 
@@ -110,12 +110,12 @@ export default async function TrangDiemDen({ params }: { params: Promise<{ so: s
         {/* Điểm trước / sau */}
         <nav aria-label="Điểm đến khác" className="mx-auto mt-16 flex max-w-6xl flex-wrap items-center justify-between gap-4">
           {truoc ? (
-            <Link href={`/diem-den/${truoc.so}`} className={`group inline-flex items-center gap-2 text-lg font-bold text-[#1f45b5] ${td}`}>
+            <Link href={`/diemden/${truoc.so}`} className={`group inline-flex items-center gap-2 text-lg font-bold text-[#1f45b5] ${td}`}>
               <ArrowLeft aria-hidden="true" size={18} className="transition group-hover:-translate-x-1" /> #{truoc.so} {truoc.ten}
             </Link>
           ) : <span />}
           {sau ? (
-            <Link href={`/diem-den/${sau.so}`} className={`group inline-flex items-center gap-2 text-lg font-bold text-[#1f45b5] ${td}`}>
+            <Link href={`/diemden/${sau.so}`} className={`group inline-flex items-center gap-2 text-lg font-bold text-[#1f45b5] ${td}`}>
               #{sau.so} {sau.ten} <ArrowRight aria-hidden="true" size={18} className="transition group-hover:translate-x-1" />
             </Link>
           ) : <span />}

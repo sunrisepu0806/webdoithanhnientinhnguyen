@@ -4,12 +4,12 @@ export const FANPAGE = 'https://www.facebook.com/DTNTNQNU/';
 export const EMAIL = 'doitntnqnu2023@gmail.com';
 
 export const mucLuc = [
-  { id: 'ban-do', ten: 'Bản đồ' },
-  { id: 'nhat-ky', ten: 'Nhật ký' },
-  { id: 've-chung-to', ten: 'Về chúng tớ' },
-  { id: 'ho-chieu', ten: 'Hộ chiếu' },
+  { id: 'bando', ten: 'Bản đồ' },
+  { id: 'nhatky', ten: 'Nhật ký' },
+  { id: 'vechungto', ten: 'Về chúng tớ' },
+  { id: 'hochieu', ten: 'Hộ chiếu' },
   { id: 'gcn', ten: 'GCN' },
-  { id: 'bang-vang', ten: 'Bảng vàng' },
+  { id: 'bangvang', ten: 'Bảng vàng' },
 ] as const;
 
 export const thongTinDoi = [

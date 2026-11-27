@@ -5,14 +5,14 @@ import Link from 'next/link';
 import { MapPin, Mail, ChevronRight } from 'lucide-react';
 
 const quickLinks = [
-  { name: 'Bản đồ tình nguyện', href: '/#ban-do' },
-  { name: 'Nhật ký thiện nguyện', href: '/#nhat-ky' },
-  { name: 'Về chúng tớ', href: '/#ve-chung-to' },
-  { name: 'Bảng vàng', href: '/#bang-vang' },
+  { name: 'Bản đồ tình nguyện', href: '/#bando' },
+  { name: 'Nhật ký thiện nguyện', href: '/#nhatky' },
+  { name: 'Về chúng tớ', href: '/#vechungto' },
+  { name: 'Bảng vàng', href: '/#bangvang' },
 ];
 
 const joinLinks = [
-  { name: 'Hộ chiếu tình nguyện', href: '/#ho-chieu' },
+  { name: 'Hộ chiếu tình nguyện', href: '/#hochieu' },
   { name: 'Tra cứu giấy chứng nhận', href: '/#gcn' },
 ];
 

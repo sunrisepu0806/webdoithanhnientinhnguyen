@@ -175,7 +175,7 @@ export default function BanDo({ chuTay, chuDay }: { chuTay: string; chuDay: stri
           {phong ? <><ZoomOut aria-hidden="true" size={18} /> Xem toàn tỉnh</> : <><ZoomIn aria-hidden="true" size={18} /> Phóng to Quy Nhơn</>}
         </button>
 
-        <a href="#ho-chieu" className="group absolute bottom-[13%] left-[2%] hidden w-16 sm:block -rotate-12 transition hover:rotate-0 sm:w-20" aria-label="Mở hộ chiếu tình nguyện">
+        <a href="#hochieu" className="group absolute bottom-[13%] left-[2%] hidden w-16 sm:block -rotate-12 transition hover:rotate-0 sm:w-20" aria-label="Mở hộ chiếu tình nguyện">
           <span className="block aspect-[3/4] rounded-lg bg-[#1f45b5] p-1.5 shadow-lg ring-2 ring-white">
             <span className="flex h-full flex-col items-center justify-center gap-1 rounded-md border border-white/40 text-center">
               <img src="/logo.png" alt="" className="size-6 rounded-full sm:size-8" />
@@ -203,7 +203,7 @@ export default function BanDo({ chuTay, chuDay }: { chuTay: string; chuDay: stri
             <h3 className={`text-3xl leading-none font-extrabold text-[#1f45b5] ${chuDay}`}>{hd.ten}</h3>
             <p className={`mt-1 text-lg text-[#1f45b5]/75 ${chuTay}`}>{hd.ngay} · {hd.noi}{hd.ganDung ? ' *' : ''}</p>
             <p className="mt-2 text-sm leading-6 text-slate-600">{hd.moTa}</p>
-            <Link href={`/diem-den/${hd.so}`} className={`mt-3 mr-4 inline-flex items-center gap-1 rounded-full bg-[#1f45b5] px-4 py-2 text-sm font-bold text-white transition hover:-translate-y-0.5 ${chuDay}`}>Xem trang điểm đến →</Link>
+            <Link href={`/diemden/${hd.so}`} className={`mt-3 mr-4 inline-flex items-center gap-1 rounded-full bg-[#1f45b5] px-4 py-2 text-sm font-bold text-white transition hover:-translate-y-0.5 ${chuDay}`}>Xem trang điểm đến →</Link>
             {hd.baiViet && <a href={hd.baiViet} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[#1f45b5] underline decoration-[#dbe4f8] underline-offset-4 hover:decoration-[#1f45b5]">Đọc bài trên fanpage <ArrowUpRight aria-hidden="true" size={15} /></a>}
             {hd.ganDung && <p className="mt-2 text-xs text-slate-400">* Vị trí ghim chỉ đúng tới mức huyện.</p>}
           </motion.div>

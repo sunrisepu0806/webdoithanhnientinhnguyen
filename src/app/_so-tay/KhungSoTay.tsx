@@ -26,7 +26,7 @@ const giay: CSSProperties = {
   backgroundSize: '28px 28px',
 };
 
-export const menu = [['ban-do', 'Bản đồ'], ['ve-chung-to', 'Về chúng tớ'], ['nhat-ky', 'Nhật ký'], ['bang-vang', 'Bảng vàng'], ['ho-chieu', 'Hộ chiếu'], ['gcn', 'GCN']];
+export const menu = [['bando', 'Bản đồ'], ['vechungto', 'Về chúng tớ'], ['nhatky', 'Nhật ký'], ['bangvang', 'Bảng vàng'], ['hochieu', 'Hộ chiếu'], ['gcn', 'GCN']];
 
 export function MepSong({ len = false, mau = XANH }: { len?: boolean; mau?: string }) {
   return (
