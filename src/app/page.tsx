@@ -66,10 +66,10 @@ export default async function TrangChu() {
       {/* BẢN ĐỒ */}
       <section id="bando" className="scroll-mt-20 px-4 pt-1 pb-8 sm:px-6">
         <div className="mx-auto max-w-7xl 2xl:max-w-[1720px]">
-          <div className="mb-4 flex flex-col gap-4 text-center lg:flex-row lg:items-end lg:justify-between lg:text-left">
+          <div className="mb-4 flex flex-col gap-4 text-center thap:mb-2 lg:flex-row lg:items-end lg:justify-between lg:text-left">
             <div>
-              <h1 className={`pt-1 text-4xl leading-[1.15] font-extrabold text-[#1f45b5] sm:text-5xl ${td}`}>Bản đồ tình nguyện</h1>
-              <p className={`mt-1 text-lg text-balance text-slate-600 ${tay}`}>Đội Thanh Niên Tình Nguyện QNU · bấm vào từng ghim để xem tụi mình đã đi đâu, làm gì</p>
+              <h1 className={`pt-1 text-4xl leading-[1.15] font-extrabold text-[#1f45b5] sm:text-5xl thap:pt-0 thap:text-4xl ${td}`}>Bản đồ tình nguyện</h1>
+              <p className={`mt-1 text-lg text-balance text-slate-600 thap:mt-0 thap:text-base ${tay}`}>Đội Thanh Niên Tình Nguyện QNU · bấm vào từng ghim để xem tụi mình đã đi đâu, làm gì</p>
             </div>
             <nav aria-label="Lối tắt tra cứu" className={`flex shrink-0 justify-center gap-2 sm:gap-3 ${td}`}>
               <a href="#hochieu" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#1f45b5] px-4 text-base font-bold whitespace-nowrap text-white transition-colors hover:bg-[#17368f] sm:px-5">

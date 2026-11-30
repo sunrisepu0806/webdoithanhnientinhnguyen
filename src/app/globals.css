@@ -254,6 +254,8 @@ body:has([data-trang-mau]) > :is(header, footer) {
 
 /* Hiệu ứng CSS chỉ chạy khi người xem bật nút "Hiệu ứng" (lớp .hieu-ung trên <html>) */
 @custom-variant hieu-ung (&:where(.hieu-ung, .hieu-ung *));
+/* Máy tính có màn hình thấp (laptop): bản đồ nhỏ lại nên chữ trong bản đồ cần lớn hơn */
+@custom-variant thap (@media (min-width: 64rem) and (max-height: 56rem));
 
 @keyframes dua-dua {
   0%, 100% { transform: rotate(-2.5deg); }

@@ -40,7 +40,7 @@ const CHO_TEN: Record<string, [number, number]> = {
   'An Nhơn': [317, 617], 'Hoài Nhơn': [309, 181], 'Phù Cát': [346, 494], 'Tây Sơn': [223, 579], 'Tuy Phước': [366, 673], 'Vĩnh Thạnh': [130, 357],
 };
 // Cỡ chữ theo đơn vị SVG: trên điện thoại bản đồ thu nhỏ còn khoảng 0,42 lần nên chữ phải lớn hơn để vẫn đọc được
-const CO_TEN = 'text-[26px] sm:text-[19px]';
+const CO_TEN = 'text-[26px] sm:text-[19px] thap:text-[26px]';
 
 // Hai quần đảo Hoàng Sa, Trường Sa của Việt Nam: ngôi sao vẽ tay (cùng nét với các hình trang trí) ngoài Biển Đông
 const SAO = 'M0 -23 L6 -6 L24 -6 L10 5 L15 23 L0 12 L-15 23 L-10 5 L-24 -6 L-6 -6 Z';
@@ -50,8 +50,8 @@ function QuanDao({ x, y, ten, xoay, chuTay }: { x: number; y: number; ten: strin
       <g transform={`rotate(${xoay})`} filter="url(#net-tay)">
         <path d={SAO} fill="#ffd54a" stroke={NAVY} strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round" />
       </g>
-      <text y="54" textAnchor="middle" fill={NAVY} className={`text-[28px] sm:text-[22px] ${chuTay}`} style={{ paintOrder: 'stroke' }} stroke="#fff" strokeWidth="5" strokeLinejoin="round">QĐ. {ten}</text>
-      <text y="82" textAnchor="middle" fill={NAVY} className={`text-[26px] sm:text-[19px] ${chuTay}`} style={{ paintOrder: 'stroke' }} stroke="#fff" strokeWidth="5" strokeLinejoin="round">(Việt Nam)</text>
+      <text y="54" textAnchor="middle" fill={NAVY} className={`text-[28px] sm:text-[22px] thap:text-[28px] ${chuTay}`} style={{ paintOrder: 'stroke' }} stroke="#fff" strokeWidth="5" strokeLinejoin="round">QĐ. {ten}</text>
+      <text y="82" textAnchor="middle" fill={NAVY} className={`text-[26px] sm:text-[19px] thap:text-[26px] ${chuTay}`} style={{ paintOrder: 'stroke' }} stroke="#fff" strokeWidth="5" strokeLinejoin="round">(Việt Nam)</text>
     </g>
   );
 }
@@ -80,7 +80,7 @@ function choDatThe(khung: HTMLElement, neo: Element) {
   };
   const cho = cacCho.reduce((tot, c) => (diem(c) < diem(tot) ? c : tot));
   // Mở từ danh sách khi ghim đã cuộn khuất: kéo thẻ xuống phần bản đồ còn thấy (dưới thanh trên cùng)
-  return { x: cho.x, y: Math.min(Math.max(cho.y, 92 - k.top), k.height - THE.cao - 8) };
+  return { x: gioiHan(cho.x, k.width - THE.rong), y: Math.min(Math.max(cho.y, 92 - k.top), k.height - THE.cao - 8) };
 }
 
 type XemNhanh = { i: number; x: number; y: number };
@@ -98,7 +98,7 @@ function Ghim({ so, dangChon, noiBat, onChon, onXem, onThoi, ten, chuDay, hien, 
       <path d={`M0 -5 L${lech} -28`} stroke={NAVY} strokeWidth="3.5" strokeLinecap="round" />
       <g transform={`translate(${lech} 0)`}><g className={`transition-transform duration-200 ${dangChon ? 'max-lg:scale-125' : ''} ${noiBat ? 'lg:scale-125' : ''}`}>
         <circle cx="0" cy="-44" r="17" stroke="#fff" strokeWidth="3.5" className={`${dangChon ? 'max-lg:fill-[#16883f]' : 'max-lg:fill-[#1f45b5]'} ${noiBat ? 'lg:fill-[#16883f]' : 'lg:fill-[#1f45b5]'}`} />
-        <text x="0" y="-44" dy="0.35em" textAnchor="middle" fontWeight="800" fill="#fff" className={`text-[25px] sm:text-[20px] ${chuDay}`}>{so}</text>
+        <text x="0" y="-44" dy="0.35em" textAnchor="middle" fontWeight="800" fill="#fff" className={`text-[25px] sm:text-[20px] thap:text-[25px] ${chuDay}`}>{so}</text>
       </g></g>
     </g>
   );
@@ -155,7 +155,7 @@ export default function BanDo({ chuTay, chuDay }: { chuTay: string; chuDay: stri
       {/* Cột trái (máy tính): chú thích. Điện thoại: chú thích một hàng */}
       <div className="order-4 lg:order-1 lg:sticky lg:top-24">
         <p className={`hidden rounded-xl bg-[#1f45b5] px-4 py-1.5 text-lg font-extrabold text-white lg:inline-block ${chuDay}`}>Chú thích</p>
-        <ul aria-label="Chú thích bản đồ" className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-sm font-semibold text-[#1f45b5] lg:mt-5 lg:block lg:space-y-5 lg:text-base">
+        <ul aria-label="Chú thích bản đồ" className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-sm font-semibold text-[#1f45b5] lg:mt-5 lg:block lg:space-y-5 lg:text-base thap:mt-3 thap:space-y-3 thap:text-sm">
           <li className="flex items-center gap-2 lg:gap-3"><span className="w-5 text-center text-lg leading-none font-black text-[#16883f]">✕</span> Nơi Đội đã đến</li>
           <li className="flex items-center gap-2 lg:gap-3"><span className="grid size-5 place-items-center rounded-full bg-[#1f45b5] text-xs text-white">1</span> Thứ tự theo thời gian</li>
           <li className="flex items-center gap-2 lg:gap-3"><span className="h-3.5 w-5 shrink-0 rounded border-2 border-dashed border-[#1f45b5]" /> Bấm để phóng to</li>
@@ -166,7 +166,7 @@ export default function BanDo({ chuTay, chuDay }: { chuTay: string; chuDay: stri
       </div>
 
       <VienTemThu bo="rounded-3xl" className="order-1 lg:order-2"><div ref={khungBanDo} className="relative overflow-hidden rounded-3xl" style={BIEN_NEN}>
-        <svg viewBox={`0 0 ${KHUNG.rong} ${KHUNG.cao}`} className="mx-auto block max-h-[calc(100svh-15rem)] min-h-[22rem] w-full lg:max-h-[max(44rem,calc(100svh-12rem))]" role="img" aria-label="Bản đồ tỉnh Bình Định cũ và các nơi Đội đã đến">
+        <svg viewBox={`0 0 ${KHUNG.rong} ${KHUNG.cao}`} className="mx-auto block max-h-[calc(100svh-15rem)] min-h-[22rem] w-full lg:max-h-[calc(100svh-17rem)] lg:min-h-[24rem] thap:max-h-[calc(100svh-15.5rem)]" role="img" aria-label="Bản đồ tỉnh Bình Định cũ và các nơi Đội đã đến">
           <defs>
             <pattern id="bd-song" width="64" height="28" patternUnits="userSpaceOnUse">
               <path d="M4 14 q14 -10 28 0 t28 0" stroke="#c7d7f5" strokeWidth="2.5" fill="none" strokeLinecap="round" />
@@ -175,11 +175,11 @@ export default function BanDo({ chuTay, chuDay }: { chuTay: string; chuDay: stri
 
           <g style={{ transform: phong ? BIEN_DOI_PHONG : 'none', transition: CHUYEN }}>
             {/* Nền là biển; đất liền là các huyện thật bên dưới */}
-            <rect x={-KHUNG.rong} y={-KHUNG.cao} width={KHUNG.rong * 3} height={KHUNG.cao * 3} fill="#a9c4ef" />
-            <rect x={-KHUNG.rong} y={-KHUNG.cao} width={KHUNG.rong * 3} height={KHUNG.cao * 3} fill="url(#bd-song)" />
+            <rect x={-KHUNG.rong * 4} y={-KHUNG.cao} width={KHUNG.rong * 9} height={KHUNG.cao * 3} fill="#a9c4ef" />
+            <rect x={-KHUNG.rong * 4} y={-KHUNG.cao} width={KHUNG.rong * 9} height={KHUNG.cao * 3} fill="url(#bd-song)" />
 
             {/* Khung rộng hơn bản đồ thì phần dư phía tây vẫn là đất liền */}
-            <rect x={-KHUNG.rong} y={-KHUNG.cao} width={KHUNG.rong + 20} height={KHUNG.cao * 3} fill="#f3f8f3" />
+            <rect x={-KHUNG.rong * 4} y={-KHUNG.cao} width={KHUNG.rong * 4 + 20} height={KHUNG.cao * 3} fill="#f3f8f3" />
             {/* Huyện giáp ranh thuộc tỉnh khác */}
             <g fill="#f3f8f3" stroke="#cfe3d3" strokeWidth={phong ? 0.6 : 1.5} strokeLinejoin="round">
               {lanCan.map(h => <path key={h.ten} d={h.d} />)}
@@ -195,14 +195,14 @@ export default function BanDo({ chuTay, chuDay }: { chuTay: string; chuDay: stri
               {huyen.filter(h => h.ten !== 'TP. Quy Nhơn').map(h => {
                 const [x, y] = CHO_TEN[h.ten] ?? [h.cx, h.cy];
                 return (
-                  <text key={h.ten} x={x} y={y} textAnchor="middle" fontWeight="800" fill={NAVY} className={`sm:uppercase ${CO_TEN} ${chuDay}`}
+                  <text key={h.ten} x={x} y={y} textAnchor="middle" fontWeight="800" fill={NAVY} className={`sm:uppercase thap:normal-case ${CO_TEN} ${chuDay}`}
                     style={{ paintOrder: 'stroke' }} stroke="#fff" strokeWidth="4" strokeOpacity="0.8">{h.ten}</text>
                 );
               })}
               <text x={KHUNG.rong - 95} y={KHUNG.cao - 120} textAnchor="middle" className={chuTay} fontSize="30" fill={NAVY} transform={`rotate(-8 ${KHUNG.rong - 95} ${KHUNG.cao - 120})`}>Biển Đông</text>
-              <text x="115" y="26" textAnchor="middle" fontWeight="700" fill={NAVY} opacity="0.7" className={`text-[26px] sm:text-[19px] ${chuDay}`}>Quảng Ngãi</text>
-              <text x="330" y={KHUNG.cao - 6} textAnchor="middle" fontWeight="700" fill={NAVY} opacity="0.7" className={`text-[26px] sm:text-[19px] ${chuDay}`}>Phú Yên</text>
-              <text x="28" y="640" textAnchor="middle" fontWeight="700" fill={NAVY} opacity="0.7" className={`text-[26px] sm:text-[19px] ${chuDay}`} transform="rotate(-90 28 640)">Gia Lai (cũ)</text>
+              <text x="115" y="26" textAnchor="middle" fontWeight="700" fill={NAVY} opacity="0.7" className={`${CO_TEN} ${chuDay}`}>Quảng Ngãi</text>
+              <text x="330" y={KHUNG.cao - 6} textAnchor="middle" fontWeight="700" fill={NAVY} opacity="0.7" className={`${CO_TEN} ${chuDay}`}>Phú Yên</text>
+              <text x="28" y="640" textAnchor="middle" fontWeight="700" fill={NAVY} opacity="0.7" className={`${CO_TEN} ${chuDay}`} transform="rotate(-90 28 640)">Gia Lai (cũ)</text>
             </g>
 
             {/* Vùng Quy Nhơn: bấm để phóng to */}
@@ -214,8 +214,8 @@ export default function BanDo({ chuTay, chuDay }: { chuTay: string; chuDay: stri
               <rect x={VUNG_QN.x} y={VUNG_QN.y} width={VUNG_QN.w} height={VUNG_QN.h} rx="14" data-vung-qn="" fill="#fff" fillOpacity={dx?.trongQuyNhon && !phong ? 0.75 : 0.3} stroke={NAVY} strokeWidth="3" strokeDasharray="8 6" />
               <g transform={`translate(${VUNG_QN.x + VUNG_QN.w + 8} ${VUNG_QN.y + 34})`}>
                 <rect x="0" y="-36" width="212" height="76" rx="24" fill={NAVY} />
-                <text x="106" y="-6" textAnchor="middle" fontWeight="800" fill="#fff" className={`text-[27px] sm:text-[22px] ${chuDay}`}>TP. Quy Nhơn</text>
-                <text x="106" y="25" textAnchor="middle" fill="#fff" className={`text-[25px] sm:text-[20px] ${chuDay}`}>Bấm xem {soQN} điểm</text>
+                <text x="106" y="-6" textAnchor="middle" fontWeight="800" fill="#fff" className={`text-[27px] sm:text-[22px] thap:text-[27px] ${chuDay}`}>TP. Quy Nhơn</text>
+                <text x="106" y="25" textAnchor="middle" fill="#fff" className={`text-[25px] sm:text-[20px] thap:text-[25px] ${chuDay}`}>Bấm xem {soQN} điểm</text>
               </g>
             </g>
 
@@ -223,7 +223,7 @@ export default function BanDo({ chuTay, chuDay }: { chuTay: string; chuDay: stri
             <g style={{ opacity: phong ? 1 : 0, transition: 'opacity .5s .3s' }} aria-hidden={!phong}>
               {CHU_QN.map(c => {
                 const p = chieu(c.lat, c.lon);
-                return <text key={c.ten} x={p.x} y={p.y} textAnchor="middle" fontWeight="800" fill={NAVY} className={`text-[7.2px] sm:text-[5.4px] ${chuDay}`} style={{ paintOrder: 'stroke' }} stroke="#fff" strokeWidth={4 / K} strokeOpacity="0.7">{c.ten}</text>;
+                return <text key={c.ten} x={p.x} y={p.y} textAnchor="middle" fontWeight="800" fill={NAVY} className={`text-[7.2px] sm:text-[5.4px] thap:text-[7.2px] ${chuDay}`} style={{ paintOrder: 'stroke' }} stroke="#fff" strokeWidth={4 / K} strokeOpacity="0.7">{c.ten}</text>;
               })}
             </g>
 
@@ -280,11 +280,14 @@ export default function BanDo({ chuTay, chuDay }: { chuTay: string; chuDay: stri
           {phong ? <><ZoomOut aria-hidden="true" size={18} /> Xem toàn tỉnh</> : <><ZoomIn aria-hidden="true" size={18} /> Phóng to Quy Nhơn</>}
         </button>
 
-        <p className={`mt-2 flex items-center justify-center gap-2 px-3 text-center text-base font-extrabold text-[#1f45b5] sm:text-lg lg:text-base xl:text-lg ${chuDay}`}>
+        {/* Ghi chú trên dải trắng riêng: nếu dùng chung nền biển thì đất liền trông như bị cắt ngang */}
+        <div className="border-t-[3px] border-[#1f45b5] bg-white lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-4 lg:px-4 lg:py-1">
+        <p className={`mt-2 flex items-center justify-center gap-2 px-3 text-center text-base font-extrabold lg:mt-0 lg:px-0 text-[#1f45b5] sm:text-lg lg:text-base xl:text-lg ${chuDay}`}>
           <svg aria-hidden="true" viewBox="0 0 30 20" className="h-5 w-[30px] shrink-0 rounded-sm shadow-sm sm:h-6 sm:w-9"><rect width="30" height="20" fill="#da251d" /><path d="M15 4.2 L16.6 8.9 L21.5 8.9 L17.5 11.8 L19 16.5 L15 13.6 L11 16.5 L12.5 11.8 L8.5 8.9 L13.4 8.9 Z" fill="#ffcd00" /></svg>
           <span className="text-balance">Hoàng Sa, Trường Sa là của Việt Nam</span>
         </p>
-        <p className={`mt-1 px-4 pb-3 text-center text-sm text-balance text-[#17368f] sm:text-right ${chuTay}`}>Ranh giới tỉnh Bình Định cũ (trước 1/7/2025) · nguồn: geoBoundaries, OCHA</p>
+        <p className={`mt-1 px-4 pb-3 text-center text-sm text-balance text-[#17368f] sm:text-right lg:mt-0 lg:p-0 ${chuTay}`}>Ranh giới tỉnh Bình Định cũ (trước 1/7/2025) · nguồn: geoBoundaries, OCHA</p>
+        </div>
       </div></VienTemThu>
 
       {/* Điện thoại, máy tính bảng: chọn điểm bằng hàng số */}
