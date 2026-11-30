@@ -45,9 +45,11 @@ export default function ThanhDieuHuong() {
   }, []);
 
   // Đóng menu khi chuyển trang
-  useEffect(() => {
+  const [trangTruoc, setTrangTruoc] = useState(pathname);
+  if (pathname !== trangTruoc) {
+    setTrangTruoc(pathname);
     setMenuOpen(false);
-  }, [pathname]);
+  }
 
   // Khóa cuộn trang khi menu mobile mở
   useEffect(() => {
@@ -75,7 +77,7 @@ export default function ThanhDieuHuong() {
         <Link href="/" className="flex items-center gap-3 lg:gap-2.5 group z-50 lg:mr-auto">
           <div className="w-11 h-11 sm:w-12 sm:h-12 lg:size-10 flex items-center justify-center shrink-0 overflow-hidden rounded-full bg-white shadow-sm">
             <img
-              src="/logo.png"
+              src="/logo-192.webp"
               alt="Logo Đội Thanh Niên Tình Nguyện QNU"
               className="w-full h-full object-contain rounded-full transition-transform duration-300 group-hover:rotate-[-3deg]"
             />

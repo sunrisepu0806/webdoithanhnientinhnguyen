@@ -28,7 +28,7 @@ export const huongHoatDong = [
 export const cacBan = [
   {
     ten: 'Ban Truyền thông',
-    khauHieu: 'Giữ lại khoảnh khắc, kể tiếp câu chuyện.',
+    khauHieu: 'Giữ lại khoảnh khắc, kể tiếp câu chuyện',
     moTa: 'Ảnh, bài viết và poster đưa câu chuyện của Đội đến gần mọi người hơn.',
     mau: 'sky',
     mang: [
@@ -40,7 +40,7 @@ export const cacBan = [
   },
   {
     ten: 'Ban Sự kiện',
-    khauHieu: 'Cùng chuẩn bị, cùng làm nên ngày vui.',
+    khauHieu: 'Cùng chuẩn bị, cùng làm nên ngày vui',
     moTa: 'Từ hậu trường đến sân khấu, mỗi phần việc góp vào một chương trình chu đáo.',
     mau: 'rose',
     mang: [
@@ -63,7 +63,7 @@ export const muaHeXanh = {
 };
 
 export const hoatDongKhac = [
-  { nhan: 'Hỗ trợ bão lũ', ngay: '07–09.11.2025', noi: 'Nhơn Lý, Quy Nhơn', ten: 'Cùng bà con vượt qua sau bão', moTa: 'Sau bão Kalmaegi, Đội cùng người dân dọn cây ngã đổ, thông đường, dựng lại hàng rào và di chuyển đồ đạc.', mau: 'bg-sky-100 text-brand-strong' },
+  { nhan: 'Hỗ trợ bão lũ', ngay: '07–09.11.2025', noi: 'Các khu dân cư và Trường Đại học Quy Nhơn', ten: 'Cùng bà con vượt qua sau bão', moTa: 'Sau bão Kalmaegi, Đội cùng người dân dọn cây ngã đổ, thông đường, dựng lại hàng rào và di chuyển đồ đạc.', mau: 'bg-sky-100 text-brand-strong' },
   { nhan: 'Chủ nhật xanh', ngay: '25.01.2026', noi: 'Quy Nhơn Nam', ten: 'Góp sức cho một nơi xanh hơn', moTa: 'Cùng Đoàn phường Quy Nhơn Nam thu gom rác, làm sạch vỉa hè và tuyến đường phía sau trường.', mau: 'bg-emerald-100 text-emerald-700' },
   { nhan: 'Vui chơi & gắn kết', ngay: '19.10.2025', noi: 'Trường ĐH Quy Nhơn', ten: 'Cùng chơi, cùng hiểu nhau hơn', moTa: 'Trò chơi đồng đội và thử thách trên sân trường, nơi người mới quen thành bạn đồng hành.', mau: 'bg-amber-100 text-amber-700' },
 ];

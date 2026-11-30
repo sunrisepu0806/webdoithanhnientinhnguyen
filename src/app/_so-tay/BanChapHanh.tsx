@@ -10,12 +10,12 @@ type Co = 'to' | 'vua' | 'nho';
 function TheBch({ tv, so, co = 'vua', chuDay, chuTay }: { tv: ThanhVienBch; so: number; co?: Co; chuDay: string; chuTay: string }) {
   const nho = co === 'nho';
   return (
-    <figure className={`group relative mx-auto w-full rounded-sm bg-white shadow-[0_12px_22px_-12px_rgba(31,69,181,0.45)] transition duration-300 hover:-translate-y-1 hover:rotate-0 ${nho ? 'max-w-[11rem] p-2 pb-3' : co === 'to' ? 'max-w-xs p-3 pb-4 lg:max-w-[14.5rem]' : 'max-w-[15rem] p-3 pb-4 lg:max-w-[11.5rem] lg:p-2.5'} ${XOAY[so % XOAY.length]}`}>
+    <figure className={`group relative mx-auto w-full rounded-sm bg-white shadow-[0_12px_22px_-12px_rgba(15,23,42,0.3)] transition duration-300 hover:rotate-0 ${nho ? 'max-w-[11rem] p-2 pb-3' : co === 'to' ? 'max-w-xs p-3 pb-4 lg:max-w-[14.5rem]' : 'max-w-[15rem] p-3 pb-4 lg:max-w-[11.5rem] lg:p-2.5'} ${XOAY[so % XOAY.length]}`}>
       <span aria-hidden="true" className={`absolute left-1/2 z-10 -translate-x-1/2 ${nho ? '-top-2.5 h-5 w-16' : '-top-3.5 h-7 w-24'} ${so % 2 ? 'rotate-3' : '-rotate-3'} ${BANG_KEO[so % 2]}`} />
       {tv.anh
         ? <AnhPhongTo src={tv.anh} alt={`${tv.chucVu} ${tv.ten}`} chuThich={`${tv.ten} · ${tv.chucVu}`} className="aspect-[4/5] w-full object-cover object-[50%_35%]" />
         : (
-          <div className="grid aspect-[4/5] place-items-center rounded-sm border-2 border-dashed border-[#1f45b5]/35 bg-[#f4f7fd] text-[#1f45b5]/55">
+          <div className="grid aspect-[4/5] place-items-center rounded-sm border-2 border-dashed border-[#1f45b5]/35 bg-[#f4f7fd] text-[#4a63a8]">
             <span className="text-center">
               <Camera aria-hidden="true" className="mx-auto" size={co === 'to' ? 34 : nho ? 22 : 28} />
               <span className={`mt-1 block ${nho ? 'text-sm' : 'text-lg'} ${chuTay}`}>Ảnh sắp có</span>
@@ -23,7 +23,7 @@ function TheBch({ tv, so, co = 'vua', chuDay, chuTay }: { tv: ThanhVienBch; so: 
           </div>
         )}
       <figcaption className={`text-center ${nho ? 'mt-2' : 'mt-3'}`}>
-        <span className={`inline-block rounded-full px-2.5 py-0.5 font-bold leading-tight tracking-wide text-white uppercase sm:whitespace-nowrap ${nho ? 'text-[10px]' : 'text-[10px] sm:text-xs'} ${co === 'to' ? 'bg-[#16883f]' : 'bg-[#1f45b5]'} ${chuDay}`}>{tv.chucVu}</span>
+        <span className={`inline-block rounded-full px-2.5 py-0.5 font-bold leading-tight text-white sm:whitespace-nowrap ${nho ? 'text-[11px]' : 'text-[11px] sm:text-xs'} ${co === 'to' ? 'bg-[#16883f]' : 'bg-[#1f45b5]'} ${chuDay}`}>{tv.chucVu}</span>
         <span className={`mt-1.5 block leading-tight font-extrabold text-[#1f45b5] ${co === 'to' ? 'text-2xl' : nho ? 'text-base' : 'text-xl'} ${chuDay}`}>{tv.ten}</span>
         {tv.lop && <span className={`block text-[#4a63a8] ${nho ? 'text-sm' : 'text-base'} ${chuTay}`}>{tv.lop}</span>}
       </figcaption>
@@ -45,7 +45,7 @@ export default function BanChapHanh({ chuDay, chuTay }: { chuDay: string; chuTay
     <div>
       <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
         <p className={`text-lg text-[#4a63a8] ${chuTay}`}>Ban điều hành · Nhiệm kỳ {NHIEM_KY}</p>
-        <p className="relative flex -rotate-1 items-center gap-2 rounded-xl bg-white px-3.5 py-1">
+        <p className="relative flex items-center gap-2 rounded-xl bg-white px-3.5 py-1">
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-xl border-2 border-[#1f45b5] [filter:url(#net-tay)]" />
           <span className={`text-3xl leading-none font-extrabold text-[#16883f] ${chuDay}`}>{SO_THANH_VIEN_BCH}</span>
           <span className={`text-base leading-tight font-bold text-[#1f45b5] ${chuDay}`}>thành viên<br />Ban Chấp hành</span>

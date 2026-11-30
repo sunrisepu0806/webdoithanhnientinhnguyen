@@ -31,7 +31,7 @@ export default function ChanTrang() {
             <Link href="/" className="flex items-center gap-3 group">
               <div className="w-11 h-11 flex items-center justify-center shrink-0">
                 <img
-                  src="/logo.png"
+                  src="/logo-192.webp"
                   alt="Logo Đội Thanh Niên Tình Nguyện QNU"
                   className="w-full h-full object-contain drop-shadow-md group-hover:scale-105 transition-transform duration-300"
                 />

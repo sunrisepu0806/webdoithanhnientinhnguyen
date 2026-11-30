@@ -1,11 +1,12 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Baloo_2, Pangolin } from 'next/font/google';
 import { Heart, Mail, MapPin } from 'lucide-react';
-import { BoLocNetTay, Doodle } from './NetVe';
+import { BoLocNetTay } from './NetVe';
 import { HienDan, KhungChuyenDong } from './ChuyenDong';
+import MenuChinh from './MenuChinh';
 import MenuDiDong from './MenuDiDong';
 import { NutHieuUng } from './CheDoHieuUng';
-import { ChuNhay, ThanhTrenCung } from './HieuUng';
+import { ThanhTrenCung } from './HieuUng';
 import { EMAIL, FANPAGE } from '../_trang-chu/noi-dung';
 
 const baloo = Baloo_2({ subsets: ['latin', 'vietnamese'], weight: ['600', '700', '800'] });
@@ -37,39 +38,34 @@ export function MepSong({ len = false, mau = XANH }: { len?: boolean; mau?: stri
   );
 }
 
-export function TieuDe({ nho, children, toi = false }: { nho: string; children: ReactNode; toi?: boolean }) {
+// Tiêu đề mục. Dòng phụ (nho) chỉ dùng khi có thông tin thật, không dùng câu chào.
+export function TieuDe({ nho, children, toi = false }: { nho?: string; children: ReactNode; toi?: boolean }) {
   return (
-    <HienDan className="relative mx-auto w-fit text-center">
-      <Doodle loai="sao" className="-top-2 -left-12 size-9 -rotate-12" />
-      <Doodle loai="tim" className="-right-12 bottom-0 size-9 rotate-12" />
-      <p className={`text-xl ${toi ? 'text-[#dbe4f8]' : 'text-[#4a63a8]'} ${tay}`}>{nho}</p>
-      <h2 className={`pt-1 text-4xl leading-[1.15] font-extrabold tracking-wide uppercase sm:text-5xl ${toi ? 'text-white' : 'text-[#1f45b5]'} ${td}`} style={{ textShadow: `3px 3px 0 ${toi ? '#16883f' : '#dbe4f8'}` }}>
-        {typeof children === 'string' ? <ChuNhay chu={children} tre={0.15} /> : children}
-      </h2>
+    <HienDan className="mx-auto w-fit text-center">
+      <h2 className={`text-4xl leading-[1.15] font-extrabold sm:text-5xl ${toi ? 'text-white' : 'text-[#1f45b5]'} ${td}`}>{children}</h2>
+      {nho && <p className={`mt-1 text-xl ${toi ? 'text-[#dbe4f8]' : 'text-[#4a63a8]'} ${tay}`}>{nho}</p>}
     </HienDan>
   );
 }
 
 // Khung chung cho trang chủ và các trang điểm đến: thanh trên cùng, nền vải, chân trang
 export default function KhungSoTay({ children, trangChu = false }: { children: ReactNode; trangChu?: boolean }) {
-  const lienKet = (id: string) => (trangChu ? '#' : '/#') + id;
   const mucMenu = menu.map(([id, ten]) => [trangChu ? id : '/#' + id, ten]);
 
   return (
     <div data-trang-mau style={giay} className="relative overflow-x-clip text-slate-700">
+      <a href="#noidung" className="fixed top-2 left-2 z-[60] -translate-y-20 rounded-xl bg-white px-4 py-2.5 font-bold text-[#1f45b5] shadow-lg ring-2 ring-[#1f45b5] focus:translate-y-0">Bỏ qua tới nội dung</a>
       <BoLocNetTay />
       <KhungChuyenDong>
         <ThanhTrenCung>
           <div className="bg-[#1f45b5]">
-            <div className="mx-auto flex h-16 max-w-6xl 2xl:max-w-[1720px] items-center justify-between gap-4 px-5 sm:px-8">
-              <a href={trangChu ? '#' : '/'} className={`flex min-w-0 items-center gap-2 text-white ${td}`}>
-                <img src="/logo.png" alt="" className="size-9 shrink-0 rounded-full ring-2 ring-white" />
-                <span className="max-w-[10.5rem] text-[15px] leading-[1.1] font-extrabold tracking-wide sm:max-w-none sm:text-xl xl:text-lg xl:whitespace-nowrap">Đội Thanh Niên Tình Nguyện QNU</span>
+            <div className="mx-auto flex h-16 max-w-6xl 2xl:max-w-[1720px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-8">
+              <a href={trangChu ? '#' : '/'} className={`flex min-h-11 min-w-0 items-center gap-2 text-white ${td}`}>
+                <img src="/logo-192.webp" alt="" className="size-9 shrink-0 rounded-full ring-2 ring-white" />
+                <span className="text-sm leading-[1.15] font-extrabold whitespace-nowrap sm:text-xl sm:tracking-wide xl:text-lg">Đội Thanh Niên <br className="sm:hidden" />Tình Nguyện QNU</span>
               </a>
-              <nav className="hidden shrink-0 gap-6 xl:flex">
-                {menu.map(([id, ten]) => <a key={id} href={lienKet(id)} className={`text-base font-bold tracking-wide whitespace-nowrap text-white/85 uppercase transition hover:text-white ${td}`}>{ten}</a>)}
-              </nav>
-              <div className="flex items-center gap-2">
+              <MenuChinh muc={menu} trangChu={trangChu} chuDay={td} />
+              <div className="flex shrink-0 items-center gap-2">
                 <NutHieuUng chuDay={td} />
                 <MenuDiDong muc={mucMenu} chuDay={td} />
               </div>
@@ -78,25 +74,25 @@ export default function KhungSoTay({ children, trangChu = false }: { children: R
           <MepSong />
         </ThanhTrenCung>
 
-        <main>{children}</main>
+        <main id="noidung" tabIndex={-1} className="scroll-mt-24 outline-none">{children}</main>
 
         <footer>
           <MepSong len />
           <div className="bg-[#1f45b5] px-5 pt-10 pb-12 text-white/85 sm:px-8">
-            <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-3 2xl:max-w-[1720px]">
+            <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-3 xl:px-10 2xl:max-w-[1720px] 2xl:px-20">
               <div>
                 <p className={`text-2xl leading-tight font-extrabold text-white ${td}`}>Đội Thanh Niên Tình Nguyện QNU</p>
                 <p className={`mt-2 text-lg ${tay}`}>Kết nối sức trẻ – Lan tỏa yêu thương</p>
               </div>
               <div className="text-sm leading-7">
-                <p className={`text-lg font-bold tracking-wider text-white uppercase ${td}`}>Địa chỉ liên lạc</p>
+                <p className={`text-lg font-bold text-white ${td}`}>Địa chỉ liên lạc</p>
                 <p className="flex items-start gap-2"><MapPin aria-hidden="true" size={16} className="mt-1.5 shrink-0" /> Trường Đại học Quy Nhơn, 170 An Dương Vương, Quy Nhơn</p>
-                <a href={'mailto:' + EMAIL} className="flex items-center gap-2 hover:text-white"><Mail aria-hidden="true" size={16} /> {EMAIL}</a>
+                <a href={'mailto:' + EMAIL} className="flex min-h-11 items-center gap-2 hover:text-white md:min-h-0"><Mail aria-hidden="true" size={16} /> {EMAIL}</a>
               </div>
               <div className="text-sm leading-7">
-                <p className={`text-lg font-bold tracking-wider text-white uppercase ${td}`}>Theo dõi chúng tớ</p>
-                <a href={FANPAGE} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-white"><Heart aria-hidden="true" size={16} /> Fanpage Đội Thanh Niên Tình Nguyện QNU</a>
-                <p className="mt-4 text-xs text-white/60">© 2026 Đội Thanh Niên Tình Nguyện QNU</p>
+                <p className={`text-lg font-bold text-white ${td}`}>Theo dõi tụi mình</p>
+                <a href={FANPAGE} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 hover:text-white md:min-h-0"><Heart aria-hidden="true" size={16} /> Fanpage Đội Thanh Niên Tình Nguyện QNU</a>
+                <p className="mt-4 text-xs text-white/85">© 2026 Đội Thanh Niên Tình Nguyện QNU</p>
               </div>
             </div>
           </div>

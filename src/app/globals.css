@@ -259,3 +259,12 @@ body:has([data-trang-mau]) > :is(header, footer) {
   0%, 100% { transform: rotate(-2.5deg); }
   50% { transform: rotate(2.5deg); }
 }
+
+/* Hiện dần khi cuộn tới (HienDan): chỉ phần đang chờ mới ẩn, và chỉ khi bật hiệu ứng */
+.hieu-ung .hien-dan:not([data-cho]) {
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) var(--tre, 0s), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) var(--tre, 0s);
+}
+.hieu-ung .hien-dan[data-cho] {
+  opacity: 0;
+  transform: translateY(12px);
+}

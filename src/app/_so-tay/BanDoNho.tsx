@@ -6,6 +6,13 @@ const NAVY = '#1f45b5';
 export default function BanDoNho({ lat, lon, so, chuDay, ban = 150 }: { lat: number; lon: number; so: number; chuDay: string; ban?: number }) {
   const p = chieu(lat, lon);
   const khung = `${p.x - ban} ${p.y - ban} ${ban * 2} ${ban * 2}`;
+  const co = ban / 11;
+  // Bản đồ phóng gần (Quy Nhơn): tên nằm ngay chỗ ghim thì dời xuống dưới vòng tròn của ghim
+  const yTen = (h: (typeof huyen)[number]) => {
+    const nuaRong = h.ten.length * co * 0.35;
+    const biChe = ban < 100 && Math.abs(h.cx - p.x) < nuaRong + ban / 5 && h.cy > p.y - ban * 0.42 && h.cy - co < p.y + ban / 5;
+    return biChe ? p.y + ban / 5 + co * 1.2 : h.cy;
+  };
   return (
     <svg viewBox={khung} className="block aspect-square w-full" role="img" aria-label="Vị trí điểm đến trên bản đồ">
       <defs>
@@ -20,7 +27,7 @@ export default function BanDoNho({ lat, lon, so, chuDay, ban = 150 }: { lat: num
         {huyen.map(h => <path key={h.ten} d={h.d} fill="#c9d6f5" stroke="#fff" strokeWidth="2" />)}
       </g>
       {huyen.map(h => (
-        <text key={h.ten} x={h.cx} y={h.cy} textAnchor="middle" fontSize={ban / 11} fontWeight="800" fill={NAVY} opacity="0.55" className={chuDay}>{h.ten.toUpperCase()}</text>
+        <text key={h.ten} x={h.cx} y={yTen(h)} textAnchor="middle" fontSize={co} fontWeight="800" fill={NAVY} opacity="0.55" className={chuDay}>{h.ten.toUpperCase()}</text>
       ))}
       <circle cx={p.x} cy={p.y} r={ban / 5} fill="#16883f" opacity="0.18" />
       <g transform={`translate(${p.x} ${p.y}) scale(${ban / 150})`}>

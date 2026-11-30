@@ -8,9 +8,9 @@ export const metadata: Metadata = {
   title: 'Đội Thanh Niên Tình Nguyện QNU - Đại Học Quy Nhơn',
   description: 'Kết nối sức trẻ – Lan tỏa yêu thương',
   icons: {
-    icon: '/logo.png?v=2',
-    shortcut: '/logo.png?v=2',
-    apple: '/logo.png?v=2',
+    icon: '/logo-192.png',
+    shortcut: '/logo-192.png',
+    apple: '/logo-192.png',
   },
   openGraph: {
     title: 'Đội Thanh Niên Tình Nguyện QNU - Đại Học Quy Nhơn',
@@ -19,15 +19,16 @@ export const metadata: Metadata = {
     siteName: 'Đội Thanh Niên Tình Nguyện QNU',
     images: [
       {
-        url: '/logo.png',
+        url: '/chia-se.jpg',
         width: 1200,
         height: 630,
-        alt: 'Logo Đội Thanh Niên Tình Nguyện QNU',
+        alt: 'Đội Thanh Niên Tình Nguyện QNU cùng băng rôn Mùa hè xanh 2026',
       },
     ],
     locale: 'vi_VN',
     type: 'website',
   },
+  twitter: { card: 'summary_large_image' },
 };
 
 export default function RootLayout({

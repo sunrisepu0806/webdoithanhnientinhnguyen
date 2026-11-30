@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 const khongDoi = () => () => {};
 // true sau khi trang đã gắn lên trình duyệt; lúc dựng trên máy chủ và lúc hydrate là false
@@ -8,51 +8,27 @@ const useDaGan = () => useSyncExternalStore(khongDoi, () => true, () => false);
 import { useBatHieuUng } from './CheDoHieuUng';
 import { animate, motion, useInView, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion';
 
-// Chữ nảy lên lần lượt từng chữ cái (giữ nguyên từ để không ngắt giữa chừng).
-export function ChuNhay({ chu, className = '', style, tre = 0 }: { chu: string; className?: string; style?: CSSProperties; tre?: number }) {
-  const bat = useBatHieuUng();
-  const tu = chu.split(' ');
-  let dem = 0;
-  return (
-    <span className={className} style={style}>
-      <span className="sr-only">{chu}</span>
-      {tu.map((t, i) => (
-        <span key={i} aria-hidden="true" className="inline-block whitespace-nowrap">
-          {[...t].map((c, j) => {
-            const k = dem++;
-            return (
-              <motion.span key={j} className="inline-block" initial={{ y: '0.6em', opacity: 0, rotate: k % 2 ? 8 : -8 }}
-                whileInView={{ y: 0, opacity: 1, rotate: 0 }} viewport={{ once: true }}
-                transition={bat ? { type: 'spring', stiffness: 420, damping: 14, delay: tre + k * 0.035 } : { duration: 0 }}>{c}</motion.span>
-            );
-          })}
-          {i < tu.length - 1 && ' '}
-        </span>
-      ))}
-    </span>
-  );
-}
-
 // Đếm số tăng dần khi cuộn tới.
 export function DemSo({ den, className = '' }: { den: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const thay = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });
   const giam = !useBatHieuUng();
-  const [so, setSo] = useState(0);
+  const [so, setSo] = useState(den);
   useEffect(() => {
-    if (!thay) return;
-    const dieuKhien = animate(0, den, { duration: giam ? 0 : 1.4, ease: [0.22, 1, 0.36, 1], onUpdate: v => setSo(Math.round(v)) });
+    if (!thay || giam) return;
+    const dieuKhien = animate(0, den, { duration: 1.4, ease: [0.22, 1, 0.36, 1], onUpdate: v => setSo(Math.round(v)) });
     return () => dieuKhien.stop();
   }, [thay, den, giam]);
-  return <span ref={ref} className={`tabular-nums ${className}`}>{so.toLocaleString('vi-VN')}</span>;
+  return <span ref={ref} className={`tabular-nums ${className}`}>{(giam ? den : so).toLocaleString('vi-VN')}</span>;
 }
 
 // Thanh điểm mọc ra từ trái khi cuộn tới.
 export function ThanhMoc({ phanTram, className = '', tre = 0 }: { phanTram: number; className?: string; tre?: number }) {
+  const bat = useBatHieuUng();
   return (
-    <motion.span className={`block h-full origin-left rounded-full ${className}`} style={{ width: phanTram + '%' }}
-      initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }}
-      transition={{ type: 'spring', stiffness: 70, damping: 14, delay: tre }} />
+    <motion.span key={String(bat)} className={`block h-full origin-left rounded-full ${className}`} style={{ width: phanTram + '%' }}
+      initial={{ scaleX: bat ? 0 : 1 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: tre }} />
   );
 }
 

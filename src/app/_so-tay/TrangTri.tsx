@@ -28,8 +28,8 @@ export function SoiChi({ dao = false, mau = XANH_LA }: { dao?: boolean; mau?: st
   return (
     <div aria-hidden="true" className="pointer-events-none relative mx-auto -my-6 h-24 max-w-6xl px-4 sm:h-28">
       <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="h-full w-full overflow-visible">
-        <motion.path d={d} fill="none" stroke={mau} strokeWidth="4" strokeLinecap="round" strokeDasharray="14 10"
-          initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, margin: '0px 0px -15% 0px' }}
+        <motion.path key={String(bat)} d={d} fill="none" stroke={mau} strokeWidth="4" strokeLinecap="round" strokeDasharray="14 10"
+          initial={{ pathLength: bat ? 0 : 1 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, margin: '0px 0px -15% 0px' }}
           transition={bat ? { duration: 1.6, ease: 'easeInOut' } : { duration: 0 }} style={{ filter: 'url(#net-tay)' }} />
         <CucAo x={30} y={dao ? 70 : 40} />
         <CucAo x={1410} y={dao ? 40 : 70} mau="#c9d6f5" />
@@ -39,7 +39,7 @@ export function SoiChi({ dao = false, mau = XANH_LA }: { dao?: boolean; mau?: st
 }
 
 // Viền tem thư máy bay: sọc chéo xanh navy / hồng
-export function VienTemThu({ children, className = '', bo = 'rounded-[1.6rem]' }: { children: ReactNode; className?: string; bo?: string }) {
+export function VienTemThu({ children, className = '', bo = 'rounded-3xl' }: { children: ReactNode; className?: string; bo?: string }) {
   return (
     <div className={`p-2.5 sm:p-3 ${bo} ${className}`}
       style={{ background: `repeating-linear-gradient(-45deg, ${XANH} 0 10px, #ffffff 10px 20px)` }}>
@@ -49,7 +49,7 @@ export function VienTemThu({ children, className = '', bo = 'rounded-[1.6rem]' }
 }
 
 // Kẹp phơi đồ bằng gỗ
-function KepGo() {
+export function KepGo() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 56" className="absolute -top-9 left-1/2 z-10 h-14 w-6 -translate-x-1/2">
       <rect x="3" y="2" width="8" height="50" rx="3" fill="#d6a46c" stroke="#7a4b1e" strokeWidth="1.5" />
@@ -61,6 +61,7 @@ function KepGo() {
 
 // Ảnh phơi trên dây bằng kẹp gỗ, đung đưa nhẹ
 export function DayPhoi({ anh, chuTay }: { anh: { src: string; chu: string; moTa: string }[]; chuTay: string }) {
+  const bat = useBatHieuUng();
   return (
     <div className="relative pt-10">
       <svg aria-hidden="true" viewBox="0 0 1000 60" preserveAspectRatio="none" className="absolute inset-x-0 top-2 h-12 w-full">
@@ -68,11 +69,11 @@ export function DayPhoi({ anh, chuTay }: { anh: { src: string; chu: string; moTa
       </svg>
       <ul className="relative grid grid-cols-3 gap-3 sm:gap-6">
         {anh.map((a, i) => (
-          <motion.li key={a.src} initial={{ y: -40, opacity: 0, rotate: 0 }} whileInView={{ y: i === 1 ? 26 : 10, opacity: 1, rotate: [-3, 2, -2][i] }}
+          <motion.li key={a.src + bat} initial={bat ? { y: -40, opacity: 0, rotate: 0 } : { y: i === 1 ? 26 : 10, opacity: 1, rotate: [-3, 2, -2][i] }} whileInView={{ y: i === 1 ? 26 : 10, opacity: 1, rotate: [-3, 2, -2][i] }}
             viewport={{ once: true }} transition={{ type: 'spring', stiffness: 160, damping: 9, delay: 0.15 + i * 0.15 }}
             className="relative origin-top hieu-ung:animate-[dua-dua_4s_ease-in-out_infinite]" style={{ animationDelay: `${i * 0.6}s` }}>
             <KepGo />
-            <figure className="rounded-sm bg-white p-2 pb-9 shadow-[0_10px_18px_-10px_rgba(31,69,181,0.45)]">
+            <figure className="rounded-sm bg-white p-2 pb-9 shadow-[0_10px_18px_-10px_rgba(15,23,42,0.3)]">
               <AnhPhongTo src={a.src} alt={a.moTa} chuThich={a.moTa} className="aspect-square w-full object-cover" />
               <figcaption className={`absolute inset-x-0 bottom-2 text-center text-base text-[#1f45b5] sm:text-lg ${chuTay}`}>{a.chu}</figcaption>
             </figure>

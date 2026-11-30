@@ -15,7 +15,7 @@ export function BoLocNetTay() {
 }
 
 // Khung giấy có viền mực vẽ tay. Chỉ viền bị làm run, chữ bên trong vẫn sắc nét.
-export function KhungTay({ children, className = '', nen = 'bg-white/75', vien = 'border-[2.5px]', bo = 'rounded-[1.4rem]' }: { children: ReactNode; className?: string; nen?: string; vien?: string; bo?: string }) {
+export function KhungTay({ children, className = '', nen = 'bg-white/75', vien = 'border-[2.5px]', bo = 'rounded-3xl' }: { children: ReactNode; className?: string; nen?: string; vien?: string; bo?: string }) {
   return (
     <div className={`relative ${className}`}>
       <span aria-hidden="true" className={`absolute inset-0 ${bo} ${nen}`} />

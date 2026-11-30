@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, PlayCircle, Search } from 'lucide-react';
 import { nhatKy } from './nhat-ky';
+import { tabTheoPhim } from './phim-tab';
 
 const boDau = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
 
@@ -23,12 +24,13 @@ export default function NhatKy({ chuDay, chuTay }: { chuDay: string; chuTay: str
       {/* Tab năm + bộ lọc gọn */}
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div role="tablist" aria-label="Chọn năm" className="flex gap-1.5">
-          {cacNam.map(n => {
+          {cacNam.map((n, i) => {
             const dang = !k && n === nam;
             return (
-              <button key={n} type="button" role="tab" aria-selected={dang} onClick={() => { setNam(n); setTim(''); }}
+              <button key={n} type="button" role="tab" aria-selected={dang} aria-controls="nk-noi-dung" tabIndex={n === nam ? 0 : -1} onClick={() => { setNam(n); setTim(''); }}
+                onKeyDown={e => { const moi = tabTheoPhim(e, i, cacNam.length); if (moi !== null) { setNam(cacNam[moi]); setTim(''); } }}
                 className={`rounded-t-xl px-4 pt-2 pb-1.5 text-lg font-extrabold transition ${chuDay} ${dang ? 'bg-[#1f45b5] text-white' : 'bg-[#dbe4f8] text-[#1f45b5] hover:bg-[#c9d6f5]'}`}>
-                {n} <span className={`text-xs font-bold ${dang ? 'text-white/75' : 'text-[#1f45b5]/60'}`}>{nhatKy.filter(b => b.ngay.endsWith(n)).length}</span>
+                {n} <span className={`text-xs font-bold ${dang ? 'text-white' : 'text-[#1f45b5]'}`}>{nhatKy.filter(b => b.ngay.endsWith(n)).length}</span>
               </button>
             );
           })}
@@ -36,21 +38,21 @@ export default function NhatKy({ chuDay, chuTay }: { chuDay: string; chuTay: str
         <div className="flex gap-2 sm:pb-1.5">
           <label className="sr-only" htmlFor="nk-loc">Lọc theo chương trình</label>
           <select id="nk-loc" value={loc} onChange={e => setLoc(e.target.value)}
-            className="h-9 rounded-full bg-white px-3 text-sm font-semibold text-[#1f45b5] ring-2 ring-[#1f45b5]/20 outline-none focus:ring-[#1f45b5]/50">
+            className="h-11 min-w-0 rounded-full bg-white px-3 text-sm font-semibold sm:h-9 text-[#1f45b5] ring-2 ring-[#1f45b5]/20 outline-none focus:ring-[#1f45b5]">
             <option value="">Mọi chương trình</option>
             {chuongTrinh.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
           <label className="relative min-w-0 flex-1 sm:w-52 sm:flex-none">
             <span className="sr-only">Tìm trong nhật ký</span>
             <Search aria-hidden="true" size={15} className="absolute top-1/2 left-3 -translate-y-1/2 text-[#1f45b5]/60" />
-            <input type="search" value={tim} onChange={e => setTim(e.target.value)} placeholder="Tìm bài viết…"
-              className="h-9 w-full rounded-full bg-white pr-3 pl-8 text-sm text-[#1f45b5] ring-2 ring-[#1f45b5]/20 outline-none focus:ring-[#1f45b5]/50" />
+            <input type="search" value={tim} onChange={e => setTim(e.target.value)} placeholder="Tìm bài viết"
+              className="h-11 w-full rounded-full bg-white pr-3 pl-8 text-base text-[#1f45b5] sm:h-9 sm:text-sm ring-2 ring-[#1f45b5]/20 outline-none focus:ring-[#1f45b5]" />
           </label>
         </div>
       </div>
 
       {/* Trang sổ */}
-      <div className="relative rounded-2xl rounded-tl-none bg-white shadow-[0_16px_30px_-20px_rgba(31,69,181,0.6)]">
+      <div id="nk-noi-dung" role="tabpanel" aria-label="Danh sách bài viết" className="relative rounded-2xl rounded-tl-none bg-white shadow-[0_16px_30px_-20px_rgba(15,23,42,0.3)]">
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-2xl rounded-tl-none border-[2.5px] border-[#1f45b5]" />
         <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-12 z-10 w-0.5 bg-[#9fd8ae] sm:left-16" />
         <p className={`flex items-center justify-between border-b-2 border-dashed border-[#1f45b5]/15 py-2.5 pr-5 pl-16 text-lg text-[#4a63a8] sm:pl-20 ${chuTay}`}>
@@ -70,7 +72,7 @@ export default function NhatKy({ chuDay, chuTay }: { chuDay: string; chuTay: str
               </a>
             </li>
           ))}
-          {!ketQua.length && <li className={`py-10 text-center text-xl text-[#1f45b5]/60 ${chuTay}`}>Không tìm thấy bài phù hợp.</li>}
+          {!ketQua.length && <li className={`py-10 text-center text-xl text-[#4a63a8] ${chuTay}`}>Không tìm thấy bài phù hợp.</li>}
         </ol>
       </div>
       <p className={`mt-2 text-center text-base text-[#4a63a8] ${chuTay}`}>Bấm vào một dòng để đọc bài trên fanpage · cuộn trong sổ để xem thêm</p>

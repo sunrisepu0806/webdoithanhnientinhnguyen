@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { tabTheoPhim } from './phim-tab';
 
 type Tab = { id: string; ten: string; noiDung: ReactNode };
 
@@ -23,15 +24,18 @@ export default function ChuongTab({ tabs, chuDay }: { tabs: Tab[]; chuDay: strin
     return () => window.removeEventListener('hashchange', theoLink);
   }, [tabs]);
 
+  const moTab = (i: number) => { setDangMo(i); history.replaceState(null, '', '#' + tabs[i].id); };
+
   return (
     <div>
       <div role="tablist" className="flex flex-wrap justify-center gap-2.5 sm:gap-3">
         {tabs.map((t, i) => (
           <button key={t.id} id={t.id} type="button" role="tab" aria-selected={i === dangMo} aria-controls={`${t.id}-noi-dung`}
-            onClick={() => { setDangMo(i); history.replaceState(null, '', '#' + t.id); }}
-            className={`scroll-mt-24 rounded-xl px-4 py-2 text-base font-extrabold tracking-wide uppercase transition sm:px-5 sm:text-lg ${chuDay} ${i === dangMo
-              ? '-rotate-1 bg-[#1f45b5] text-white shadow-[3px_3px_0_#dbe4f8]'
-              : 'border-2 border-[#1f45b5]/30 bg-white text-[#1f45b5] hover:-translate-y-0.5 hover:border-[#1f45b5]'}`}>
+            tabIndex={i === dangMo ? 0 : -1} onClick={() => moTab(i)}
+            onKeyDown={e => { const moi = tabTheoPhim(e, i, tabs.length); if (moi !== null) moTab(moi); }}
+            className={`scroll-mt-24 rounded-xl px-4 py-2 text-base font-extrabold transition sm:px-5 sm:text-lg ${chuDay} ${i === dangMo
+              ? 'border-2 border-[#1f45b5] bg-[#1f45b5] text-white'
+              : 'border-2 border-[#1f45b5]/30 bg-white text-[#1f45b5] hover:border-[#1f45b5] hover:bg-[#f4f7fd]'}`}>
             {t.ten}
           </button>
         ))}

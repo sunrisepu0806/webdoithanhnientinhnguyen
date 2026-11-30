@@ -29,7 +29,7 @@ export default function MenuDiDong({ muc, chuDay }: { muc: string[][]; chuDay: s
               {muc.map(([id, ten], i) => (
                 <motion.li key={id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0, transition: { delay: i * 0.04 } }}>
                   <a href={id.startsWith('/') ? id : '#' + id} onClick={() => setMo(false)}
-                    className={`block rounded-2xl px-4 py-3 text-xl font-bold text-[#1f45b5] uppercase transition hover:bg-[#dbe4f8] ${chuDay}`}>{ten}</a>
+                    className={`block rounded-2xl px-4 py-3 text-xl font-bold text-[#1f45b5] transition hover:bg-[#dbe4f8] ${chuDay}`}>{ten}</a>
                 </motion.li>
               ))}
             </ul>
