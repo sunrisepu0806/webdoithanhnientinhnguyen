@@ -1,93 +1,79 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, FileText, PlayCircle, Search } from 'lucide-react';
+import { ArrowUpRight, PlayCircle, Search } from 'lucide-react';
 import { nhatKy } from './nhat-ky';
-
-const MAU: Record<string, string> = {
-  'Mùa hè xanh': 'bg-[#dbe4f8] text-[#1f45b5]',
-  'Trung thu cho em': 'bg-[#dbe4f8] text-[#4a63a8]',
-  'Xuân sẻ chia': 'bg-[#dbe4f8] text-[#4a63a8]',
-  'Cứu trợ & sẻ chia': 'bg-[#dbe4f8] text-[#1f45b5]',
-  'Môi trường': 'bg-[#dbe4f8] text-[#1f45b5]',
-  'Hỗ trợ cộng đồng': 'bg-[#dbe4f8] text-[#1f45b5]',
-};
 
 const boDau = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
 
+// Nhật ký dạng cuốn sổ: chọn năm bằng tab, mỗi bài là một dòng ngắn; sổ có chiều cao cố định,
+// cuộn bên trong để cả mục luôn gọn trong một màn hình.
 export default function NhatKy({ chuDay, chuTay }: { chuDay: string; chuTay: string }) {
+  const cacNam = useMemo(() => [...new Set(nhatKy.map(b => b.ngay.slice(-4)))], []);
   const chuongTrinh = useMemo(() => [...new Set(nhatKy.map(b => b.chuongTrinh))], []);
-  const nam = useMemo(() => [...new Set(nhatKy.map(b => b.ngay.slice(-4)))], []);
+  const [nam, setNam] = useState(cacNam[0] ?? '');
   const [loc, setLoc] = useState('');
-  const [namChon, setNamChon] = useState('');
   const [tim, setTim] = useState('');
-  const [soHien, setSoHien] = useState(9);
 
-  const ketQua = useMemo(() => {
-    const k = boDau(tim.trim());
-    return nhatKy.filter(b => (!loc || b.chuongTrinh === loc) && (!namChon || b.ngay.endsWith(namChon)) && (!k || boDau(b.tieuDe).includes(k)));
-  }, [loc, namChon, tim]);
-  const chip = (dang: boolean) => `rounded-full px-3.5 py-1.5 text-sm font-bold transition ${chuDay} ${dang ? 'bg-[#1f45b5] text-white' : 'bg-white/80 text-[#1f45b5] ring-2 ring-[#1f45b5]/15 hover:ring-[#1f45b5]/40'}`;
+  const k = boDau(tim.trim());
+  const ketQua = nhatKy.filter(b => (k ? true : b.ngay.endsWith(nam)) && (!loc || b.chuongTrinh === loc) && (!k || boDau(b.tieuDe).includes(k)));
 
   return (
-    <div>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => { setLoc(''); setSoHien(9); }} className={chip(!loc)}>Tất cả · {nhatKy.length}</button>
-          {chuongTrinh.map(c => (
-            <button key={c} type="button" onClick={() => { setLoc(c); setSoHien(9); }} className={chip(loc === c)}>{c}</button>
-          ))}
+    <div className="mx-auto max-w-5xl 2xl:max-w-6xl">
+      {/* Tab năm + bộ lọc gọn */}
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+        <div role="tablist" aria-label="Chọn năm" className="flex gap-1.5">
+          {cacNam.map(n => {
+            const dang = !k && n === nam;
+            return (
+              <button key={n} type="button" role="tab" aria-selected={dang} onClick={() => { setNam(n); setTim(''); }}
+                className={`rounded-t-xl px-4 pt-2 pb-1.5 text-lg font-extrabold transition ${chuDay} ${dang ? 'bg-[#1f45b5] text-white' : 'bg-[#dbe4f8] text-[#1f45b5] hover:bg-[#c9d6f5]'}`}>
+                {n} <span className={`text-xs font-bold ${dang ? 'text-white/75' : 'text-[#1f45b5]/60'}`}>{nhatKy.filter(b => b.ngay.endsWith(n)).length}</span>
+              </button>
+            );
+          })}
         </div>
-        <div className="flex gap-2">
-          <label className="relative flex-1 lg:w-56 lg:flex-none">
-            <span className="sr-only">Tìm trong nhật ký</span>
-            <Search aria-hidden="true" size={16} className="absolute top-1/2 left-3.5 -translate-y-1/2 text-[#1f45b5]/60" />
-            <input type="search" value={tim} onChange={e => { setTim(e.target.value); setSoHien(9); }} placeholder="Tìm hoạt động…"
-              className="h-10 w-full rounded-full bg-white/85 pr-3 pl-9 text-sm text-[#1f45b5] ring-2 ring-[#1f45b5]/15 outline-none focus:ring-[#1f45b5]/50" />
-          </label>
-          <label className="sr-only" htmlFor="loc-nam">Lọc theo năm</label>
-          <select id="loc-nam" value={namChon} onChange={e => { setNamChon(e.target.value); setSoHien(9); }}
-            className="h-10 rounded-full bg-white/85 px-3 text-sm font-semibold text-[#1f45b5] ring-2 ring-[#1f45b5]/15 outline-none">
-            <option value="">Mọi năm</option>
-            {nam.map(n => <option key={n} value={n}>{n}</option>)}
+        <div className="flex gap-2 sm:pb-1.5">
+          <label className="sr-only" htmlFor="nk-loc">Lọc theo chương trình</label>
+          <select id="nk-loc" value={loc} onChange={e => setLoc(e.target.value)}
+            className="h-9 rounded-full bg-white px-3 text-sm font-semibold text-[#1f45b5] ring-2 ring-[#1f45b5]/20 outline-none focus:ring-[#1f45b5]/50">
+            <option value="">Mọi chương trình</option>
+            {chuongTrinh.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
+          <label className="relative min-w-0 flex-1 sm:w-52 sm:flex-none">
+            <span className="sr-only">Tìm trong nhật ký</span>
+            <Search aria-hidden="true" size={15} className="absolute top-1/2 left-3 -translate-y-1/2 text-[#1f45b5]/60" />
+            <input type="search" value={tim} onChange={e => setTim(e.target.value)} placeholder="Tìm bài viết…"
+              className="h-9 w-full rounded-full bg-white pr-3 pl-8 text-sm text-[#1f45b5] ring-2 ring-[#1f45b5]/20 outline-none focus:ring-[#1f45b5]/50" />
+          </label>
         </div>
       </div>
 
-      <p className={`mt-4 text-lg text-[#1f45b5]/75 ${chuTay}`}>{ketQua.length} bài phù hợp · mới nhất trước</p>
-
-      <motion.ul layout className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <AnimatePresence initial={false}>
-          {ketQua.slice(0, soHien).map((b, i) => (
-            <motion.li key={b.link} layout initial={{ opacity: 0, y: 24, rotate: i % 2 ? 1 : -1 }} animate={{ opacity: 1, y: 0, rotate: 0 }} exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ type: 'spring', stiffness: 160, damping: 20, delay: Math.min(i % 9, 8) * 0.04 }}>
-              <a href={b.link} target="_blank" rel="noopener noreferrer" className="group relative flex h-full flex-col rounded-2xl bg-white/80 p-5 transition hover:-translate-y-1 hover:bg-white">
-                <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-2xl border-[2.5px] border-[#1f45b5] [filter:url(#net-tay)]" />
-                <span className="flex items-center justify-between gap-2">
-                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${MAU[b.chuongTrinh] ?? 'bg-blue-100 text-blue-800'}`}>{b.chuongTrinh}</span>
-                  <span className={`text-base text-[#1f45b5]/70 ${chuTay}`}>{b.ngay}</span>
-                </span>
-                <span className={`mt-3 flex-1 text-xl leading-snug font-bold text-[#1f45b5] ${chuDay}`}>{b.tieuDe}</span>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1f45b5]/75 group-hover:text-[#1f45b5]">
-                  {b.video ? <PlayCircle aria-hidden="true" size={16} /> : <FileText aria-hidden="true" size={16} />}
-                  {b.video ? 'Xem video trên Facebook' : 'Đọc bài trên Facebook'} <ArrowUpRight aria-hidden="true" size={15} />
-                </span>
+      {/* Trang sổ */}
+      <div className="relative rounded-2xl rounded-tl-none bg-white shadow-[0_16px_30px_-20px_rgba(31,69,181,0.6)]">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 rounded-2xl rounded-tl-none border-[2.5px] border-[#1f45b5]" />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-12 z-10 w-0.5 bg-[#9fd8ae] sm:left-16" />
+        <p className={`flex items-center justify-between border-b-2 border-dashed border-[#1f45b5]/15 py-2.5 pr-5 pl-16 text-lg text-[#4a63a8] sm:pl-20 ${chuTay}`}>
+          <span>{k ? `Kết quả cho “${tim.trim()}”` : `Năm ${nam}`}{loc ? ` · ${loc}` : ''}</span>
+          <span>{ketQua.length} bài</span>
+        </p>
+        <ol className="max-h-[23rem] overflow-y-auto overscroll-contain [scrollbar-color:#c9d6f5_transparent] [scrollbar-width:thin]">
+          {ketQua.map(b => (
+            <li key={b.link} className="border-b border-[#e3eafa] last:border-b-0">
+              <a href={b.link} target="_blank" rel="noopener noreferrer" className="group flex min-h-14 items-center gap-3 py-2 pr-4 pl-3 transition hover:bg-[#f4f7fd] sm:gap-4 sm:pr-5">
+                <span className={`w-12 shrink-0 text-center text-lg leading-none text-[#16883f] sm:w-14 ${chuTay}`}>{b.ngay.slice(0, 5)}</span>
+                <span className={`line-clamp-2 min-w-0 flex-1 pl-3 text-base leading-snug font-bold text-[#1f45b5] sm:truncate sm:text-lg ${chuDay}`} title={b.tieuDe}>{b.tieuDe}</span>
+                <span className="hidden shrink-0 rounded-full bg-[#dbe4f8] px-2.5 py-0.5 text-xs font-bold text-[#1f45b5] md:inline">{b.chuongTrinh}</span>
+                {b.video
+                  ? <PlayCircle aria-label="Video" size={18} className="shrink-0 text-[#1f45b5]/60 group-hover:text-[#16883f]" />
+                  : <ArrowUpRight aria-label="Bài viết" size={18} className="shrink-0 text-[#1f45b5]/60 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#16883f]" />}
               </a>
-            </motion.li>
+            </li>
           ))}
-        </AnimatePresence>
-      </motion.ul>
-
-      {ketQua.length > soHien && (
-        <div className="mt-8 text-center">
-          <button type="button" onClick={() => setSoHien(s => s + 9)}
-            className={`rounded-full bg-[#1f45b5] px-7 py-3 text-lg font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#17368f] ${chuDay}`}>
-            Xem thêm {Math.min(9, ketQua.length - soHien)} bài
-          </button>
-        </div>
-      )}
-      {!ketQua.length && <p className={`mt-6 text-center text-xl text-[#1f45b5]/70 ${chuTay}`}>Không tìm thấy hoạt động phù hợp.</p>}
+          {!ketQua.length && <li className={`py-10 text-center text-xl text-[#1f45b5]/60 ${chuTay}`}>Không tìm thấy bài phù hợp.</li>}
+        </ol>
+      </div>
+      <p className={`mt-2 text-center text-base text-[#4a63a8] ${chuTay}`}>Bấm vào một dòng để đọc bài trên fanpage · cuộn trong sổ để xem thêm</p>
     </div>
   );
 }

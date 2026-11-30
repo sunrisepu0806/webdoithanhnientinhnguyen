@@ -4,7 +4,7 @@ import ChanTrang from '../thanh-phan/khung-giao-dien/ChanTrang';
 import './globals.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://doithanhnientinhnguyenqnu.io.vn'),
+  metadataBase: new URL('https://dtntnqnu.io.vn'),
   title: 'Đội Thanh Niên Tình Nguyện QNU - Đại Học Quy Nhơn',
   description: 'Kết nối sức trẻ – Lan tỏa yêu thương',
   icons: {
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Đội Thanh Niên Tình Nguyện QNU - Đại Học Quy Nhơn',
     description: 'Kết nối sức trẻ – Lan tỏa yêu thương',
-    url: 'https://doithanhnientinhnguyenqnu.io.vn',
+    url: 'https://dtntnqnu.io.vn',
     siteName: 'Đội Thanh Niên Tình Nguyện QNU',
     images: [
       {

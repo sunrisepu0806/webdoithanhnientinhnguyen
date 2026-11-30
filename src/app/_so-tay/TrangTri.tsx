@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { AnhPhongTo } from './ChuyenDong';
+import { useBatHieuUng } from './CheDoHieuUng';
 
 const XANH = '#1f45b5';
 const XANH_LA = '#16883f';
@@ -20,6 +21,7 @@ function CucAo({ x, y, mau = XANH_LA }: { x: number; y: number; mau?: string }) 
 
 // Sợi chỉ khâu uốn lượn tự "may" dần khi cuộn tới, hai đầu là cúc áo
 export function SoiChi({ dao = false, mau = XANH_LA }: { dao?: boolean; mau?: string }) {
+  const bat = useBatHieuUng();
   const d = dao
     ? 'M30 70 C220 10 360 120 560 60 C760 0 880 110 1060 50 C1180 15 1300 60 1410 40'
     : 'M30 40 C200 110 380 0 580 60 C780 120 900 10 1080 70 C1200 105 1310 40 1410 70';
@@ -28,7 +30,7 @@ export function SoiChi({ dao = false, mau = XANH_LA }: { dao?: boolean; mau?: st
       <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="h-full w-full overflow-visible">
         <motion.path d={d} fill="none" stroke={mau} strokeWidth="4" strokeLinecap="round" strokeDasharray="14 10"
           initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, margin: '0px 0px -15% 0px' }}
-          transition={{ duration: 1.6, ease: 'easeInOut' }} style={{ filter: 'url(#net-tay)' }} />
+          transition={bat ? { duration: 1.6, ease: 'easeInOut' } : { duration: 0 }} style={{ filter: 'url(#net-tay)' }} />
         <CucAo x={30} y={dao ? 70 : 40} />
         <CucAo x={1410} y={dao ? 40 : 70} mau="#c9d6f5" />
       </svg>

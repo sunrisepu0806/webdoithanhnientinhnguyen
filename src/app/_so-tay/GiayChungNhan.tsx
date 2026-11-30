@@ -7,7 +7,7 @@ export const TRANG_GCN = 'https://dtntnqnugcn.vercel.app/';
 
 export default function GiayChungNhan({ chuDay, chuTay }: { chuDay: string; chuTay: string }) {
   return (
-    <section id="gcn" aria-labelledby="gcn-tieu-de" className="scroll-mt-24 px-5 pb-20 sm:px-8">
+    <div aria-labelledby="gcn-tieu-de">
       <HienDan className="mx-auto max-w-4xl">
         <div className="relative rotate-[-0.6deg] rounded-sm bg-[#ffffff] p-3 shadow-[0_18px_30px_-16px_rgba(31,69,181,0.45)] sm:p-4">
           <Doodle loai="tiaSang" className="-top-7 -left-7 size-14" />
@@ -20,7 +20,7 @@ export default function GiayChungNhan({ chuDay, chuTay }: { chuDay: string; chuT
             <span aria-hidden="true" className="absolute right-3 bottom-3 size-6 border-r-2 border-b-2 border-[#1f45b5]/50" />
 
             <p className={`text-sm font-bold tracking-[0.3em] text-[#1f45b5]/75 uppercase ${chuDay}`}>Đội Thanh Niên Tình Nguyện QNU</p>
-            <h2 id="gcn-tieu-de" className={`mt-2 text-4xl leading-none font-extrabold text-[#1f45b5] uppercase sm:text-5xl ${chuDay}`} style={{ textShadow: '3px 3px 0 #dbe4f8' }}>
+            <h2 id="gcn-tieu-de" className={`mt-2 text-4xl leading-[1.15] font-extrabold text-[#1f45b5] uppercase sm:text-5xl ${chuDay}`} style={{ textShadow: '3px 3px 0 #dbe4f8' }}>
               Giấy chứng nhận
             </h2>
             <p className={`mx-auto mt-4 max-w-xl text-xl leading-8 text-slate-600 ${chuTay}`}>
@@ -44,6 +44,6 @@ export default function GiayChungNhan({ chuDay, chuTay }: { chuDay: string; chuT
           </div>
         </div>
       </HienDan>
-    </section>
+    </div>
   );
 }

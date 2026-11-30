@@ -10,6 +10,7 @@ import { animate, motion, useInView, useMotionValueEvent, useScroll, useSpring, 
 
 // Chữ nảy lên lần lượt từng chữ cái (giữ nguyên từ để không ngắt giữa chừng).
 export function ChuNhay({ chu, className = '', style, tre = 0 }: { chu: string; className?: string; style?: CSSProperties; tre?: number }) {
+  const bat = useBatHieuUng();
   const tu = chu.split(' ');
   let dem = 0;
   return (
@@ -22,7 +23,7 @@ export function ChuNhay({ chu, className = '', style, tre = 0 }: { chu: string; 
             return (
               <motion.span key={j} className="inline-block" initial={{ y: '0.6em', opacity: 0, rotate: k % 2 ? 8 : -8 }}
                 whileInView={{ y: 0, opacity: 1, rotate: 0 }} viewport={{ once: true }}
-                transition={{ type: 'spring', stiffness: 420, damping: 14, delay: tre + k * 0.035 }}>{c}</motion.span>
+                transition={bat ? { type: 'spring', stiffness: 420, damping: 14, delay: tre + k * 0.035 } : { duration: 0 }}>{c}</motion.span>
             );
           })}
           {i < tu.length - 1 && ' '}

@@ -24,10 +24,11 @@ const batDau: Record<Huong, TargetAndTransition> = {
 
 // Hiện dần khi cuộn tới: trượt lên, trượt từ trái/phải, hoặc "đóng dấu".
 export function HienDan({ children, huong = 'len', tre = 0, className = '' }: { children: ReactNode; huong?: Huong; tre?: number; className?: string }) {
+  const bat = useBatHieuUng();
   return (
     <motion.div className={className} initial={batDau[huong]} whileInView={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
       viewport={{ once: true, margin: '0px 0px -12% 0px' }}
-      transition={huong === 'dau'
+      transition={!bat ? { duration: 0 } : huong === 'dau'
         ? { type: 'spring', stiffness: 320, damping: 18, delay: tre }
         : { type: 'spring', stiffness: 90, damping: 18, mass: 0.9, delay: tre }}>
       {children}

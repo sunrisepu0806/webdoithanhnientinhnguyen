@@ -4,6 +4,7 @@ import { Heart, Mail, MapPin } from 'lucide-react';
 import { BoLocNetTay, Doodle } from './NetVe';
 import { HienDan, KhungChuyenDong } from './ChuyenDong';
 import MenuDiDong from './MenuDiDong';
+import { NutHieuUng } from './CheDoHieuUng';
 import { ChuNhay, ThanhTrenCung } from './HieuUng';
 import { EMAIL, FANPAGE } from '../_trang-chu/noi-dung';
 
@@ -26,7 +27,7 @@ const giay: CSSProperties = {
   backgroundSize: '28px 28px',
 };
 
-export const menu = [['bando', 'Bản đồ'], ['vechungto', 'Về chúng tớ'], ['nhatky', 'Nhật ký'], ['bangvang', 'Bảng vàng'], ['hochieu', 'Hộ chiếu'], ['gcn', 'GCN']];
+export const menu = [['bando', 'Bản đồ'], ['vedoi', 'Về Đội'], ['nhatky', 'Nhật ký'], ['bangvang', 'Bảng vàng'], ['tracuu', 'Tra cứu']];
 
 export function MepSong({ len = false, mau = XANH }: { len?: boolean; mau?: string }) {
   return (
@@ -42,7 +43,7 @@ export function TieuDe({ nho, children, toi = false }: { nho: string; children: 
       <Doodle loai="sao" className="-top-2 -left-12 size-9 -rotate-12" />
       <Doodle loai="tim" className="-right-12 bottom-0 size-9 rotate-12" />
       <p className={`text-xl ${toi ? 'text-[#dbe4f8]' : 'text-[#4a63a8]'} ${tay}`}>{nho}</p>
-      <h2 className={`text-4xl leading-none font-extrabold tracking-wide uppercase sm:text-5xl ${toi ? 'text-white' : 'text-[#1f45b5]'} ${td}`} style={{ textShadow: `3px 3px 0 ${toi ? '#16883f' : '#dbe4f8'}` }}>
+      <h2 className={`pt-1 text-4xl leading-[1.15] font-extrabold tracking-wide uppercase sm:text-5xl ${toi ? 'text-white' : 'text-[#1f45b5]'} ${td}`} style={{ textShadow: `3px 3px 0 ${toi ? '#16883f' : '#dbe4f8'}` }}>
         {typeof children === 'string' ? <ChuNhay chu={children} tre={0.15} /> : children}
       </h2>
     </HienDan>
@@ -60,15 +61,16 @@ export default function KhungSoTay({ children, trangChu = false }: { children: R
       <KhungChuyenDong>
         <ThanhTrenCung>
           <div className="bg-[#1f45b5]">
-            <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+            <div className="mx-auto flex h-16 max-w-6xl 2xl:max-w-[1720px] items-center justify-between gap-4 px-5 sm:px-8">
               <a href={trangChu ? '#' : '/'} className={`flex min-w-0 items-center gap-2 text-white ${td}`}>
                 <img src="/logo.png" alt="" className="size-9 shrink-0 rounded-full ring-2 ring-white" />
-                <span className="max-w-[10.5rem] text-[15px] leading-[1.1] font-extrabold tracking-wide sm:max-w-none sm:text-xl xl:max-w-[11rem] xl:text-base 2xl:max-w-none 2xl:text-lg 2xl:whitespace-nowrap">Đội Thanh Niên Tình Nguyện QNU</span>
+                <span className="max-w-[10.5rem] text-[15px] leading-[1.1] font-extrabold tracking-wide sm:max-w-none sm:text-xl xl:text-lg xl:whitespace-nowrap">Đội Thanh Niên Tình Nguyện QNU</span>
               </a>
-              <nav className="hidden shrink-0 gap-4 xl:flex 2xl:gap-6">
-                {menu.map(([id, ten]) => <a key={id} href={lienKet(id)} className={`text-[15px] font-bold tracking-wide whitespace-nowrap text-white/85 uppercase 2xl:text-base transition hover:text-white ${td}`}>{ten}</a>)}
+              <nav className="hidden shrink-0 gap-6 xl:flex">
+                {menu.map(([id, ten]) => <a key={id} href={lienKet(id)} className={`text-base font-bold tracking-wide whitespace-nowrap text-white/85 uppercase transition hover:text-white ${td}`}>{ten}</a>)}
               </nav>
               <div className="flex items-center gap-2">
+                <NutHieuUng chuDay={td} />
                 <MenuDiDong muc={mucMenu} chuDay={td} />
               </div>
             </div>
@@ -81,7 +83,7 @@ export default function KhungSoTay({ children, trangChu = false }: { children: R
         <footer>
           <MepSong len />
           <div className="bg-[#1f45b5] px-5 pt-10 pb-12 text-white/85 sm:px-8">
-            <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-3">
+            <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-3 2xl:max-w-[1720px]">
               <div>
                 <p className={`text-2xl leading-tight font-extrabold text-white ${td}`}>Đội Thanh Niên Tình Nguyện QNU</p>
                 <p className={`mt-2 text-lg ${tay}`}>Kết nối sức trẻ – Lan tỏa yêu thương</p>

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, ImageOff, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowUpRight, ImageOff, Newspaper, ZoomIn, ZoomOut } from 'lucide-react';
 import { AnhPhongTo } from './ChuyenDong';
 import { VienTemThu } from './TrangTri';
 import { diemDen } from './diem-den';
@@ -11,6 +11,11 @@ import { KHUNG, chieu, huyen, lanCan } from './ban-do-binh-dinh';
 
 const NAVY = '#1f45b5';
 const CAM = '#16883f';
+// Nền biển phủ kín khung (màn hình rộng hơn bản đồ thì hai bên vẫn là biển có sóng)
+const BIEN_NEN = {
+  backgroundColor: '#a9c4ef',
+  backgroundImage: `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="28"><path d="M4 14 q14 -10 28 0 t28 0" stroke="#c7d7f5" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>')}")`,
+};
 const MAU_HUYEN = ['#d3def8', '#c3d2f4', '#dfe7fa', '#cbd8f6', '#d8e2f9', '#bfcff3', '#e3eafb', '#c8d6f5', '#d0dcf7', '#c5d4f5', '#dae4f9'];
 
 // Khi phóng to: đưa vùng TP. Quy Nhơn (từ Nhơn Lý xuống đảo Cù Lao Xanh) vào giữa khung.
@@ -66,7 +71,7 @@ export default function BanDo({ chuTay, chuDay }: { chuTay: string; chuDay: stri
   const ty = phong ? 1 / K : 1; // giữ ghim cùng cỡ khi bản đồ phóng to
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)_19rem] lg:items-start xl:grid-cols-[15rem_minmax(0,1fr)_20rem]">
+    <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)_19rem] lg:items-start xl:grid-cols-[15rem_minmax(0,1fr)_20rem] 2xl:grid-cols-[17rem_minmax(0,1fr)_23rem] 2xl:gap-8">
       {/* Cột trái: chú thích và danh sách điểm đến */}
       <div className="order-3 lg:order-1 lg:sticky lg:top-24">
         <p className={`inline-block -rotate-2 rounded-xl bg-[#1f45b5] px-4 py-1.5 text-lg font-extrabold tracking-wide text-white uppercase shadow-[3px_3px_0_#dbe4f8] ${chuDay}`}>Chú thích</p>
@@ -75,22 +80,22 @@ export default function BanDo({ chuTay, chuDay }: { chuTay: string; chuDay: stri
           <li className="flex items-center gap-2"><span className="grid size-5 place-items-center rounded-full bg-[#1f45b5] text-[10px] text-white">1</span> Thứ tự theo thời gian</li>
           <li className="flex items-center gap-2"><span className="h-3.5 w-5 rounded border-2 border-dashed border-[#1f45b5]" /> Bấm để phóng to</li>
         </ul>
-        <p className={`mt-7 inline-block rotate-1 rounded-xl bg-[#1f45b5] px-4 py-1.5 text-lg font-extrabold tracking-wide text-white uppercase shadow-[3px_3px_0_#1f45b5] ${chuDay}`}>Điểm đến</p>
-        <ol className="mt-3 grid gap-1 sm:grid-cols-2 lg:grid-cols-1">
+        <p className={`mt-4 inline-block rotate-1 rounded-xl bg-[#1f45b5] px-4 py-1.5 text-lg font-extrabold tracking-wide text-white uppercase shadow-[3px_3px_0_#1f45b5] ${chuDay}`}>Điểm đến</p>
+        <ol className="mt-2 grid gap-0.5 sm:grid-cols-2 lg:max-h-[calc(100svh-22rem)] lg:grid-cols-1 lg:overflow-y-auto lg:pr-1">
           {diemDen.map((g, i) => (
             <li key={g.so}>
               <button type="button" onClick={() => chonDiem(i)} aria-pressed={i === chon}
-                className={`group flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition ${i === chon ? 'bg-white shadow-[2px_2px_0_#1f45b5]' : 'hover:bg-white/60'}`}>
-                <span className={`grid size-7 shrink-0 place-items-center rounded-full text-sm font-extrabold transition ${chuDay} ${i === chon ? 'bg-[#16883f] text-white' : 'bg-[#1f45b5] text-white group-hover:scale-110'}`}>{g.so}</span>
-                <span className={`text-[15px] leading-tight font-bold text-[#1f45b5] ${chuDay}`}>{g.ten}</span>
+                className={`group flex w-full items-center gap-2 rounded-xl px-2 py-1 text-left transition ${i === chon ? 'bg-white shadow-[2px_2px_0_#1f45b5]' : 'hover:bg-white/60'}`}>
+                <span className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-extrabold transition ${chuDay} ${i === chon ? 'bg-[#16883f] text-white' : 'bg-[#1f45b5] text-white group-hover:scale-110'}`}>{g.so}</span>
+                <span className={`truncate text-sm leading-tight font-bold text-[#1f45b5] ${chuDay}`} title={g.ten}>{g.ten}</span>
               </button>
             </li>
           ))}
         </ol>
       </div>
 
-      <VienTemThu bo="rounded-[2rem]" className="order-1 lg:order-2"><div className="relative overflow-hidden rounded-[2rem]">
-        <svg viewBox={`0 0 ${KHUNG.rong} ${KHUNG.cao}`} className="mx-auto block max-h-[86vh] w-full" role="img" aria-label="Bản đồ tỉnh Bình Định cũ và các nơi Đội đã đến">
+      <VienTemThu bo="rounded-[2rem]" className="order-1 lg:order-2"><div className="relative overflow-hidden rounded-[2rem]" style={BIEN_NEN}>
+        <svg viewBox={`0 0 ${KHUNG.rong} ${KHUNG.cao}`} className="mx-auto block max-h-[calc(100svh-15rem)] min-h-[22rem] w-full" role="img" aria-label="Bản đồ tỉnh Bình Định cũ và các nơi Đội đã đến">
           <defs>
             <pattern id="bd-song" width="64" height="28" patternUnits="userSpaceOnUse">
               <path d="M4 14 q14 -10 28 0 t28 0" stroke="#c7d7f5" strokeWidth="2.5" fill="none" strokeLinecap="round" />
@@ -197,14 +202,25 @@ export default function BanDo({ chuTay, chuDay }: { chuTay: string; chuDay: stri
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={hd.so} initial={{ opacity: 0, x: 36 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -36 }} transition={{ type: 'spring', stiffness: 260, damping: 26 }}>
             {hd.anh
-              ? <div className="rounded-xl"><AnhPhongTo src={hd.anh} alt={hd.chuThichAnh ?? hd.ten} chuThich={hd.chuThichAnh} className="aspect-[4/3] w-full object-cover" /></div>
-              : <div className="grid aspect-[4/3] place-items-center rounded-xl bg-[#dbe4f8] px-6 text-center text-sm text-[#1f45b5]/60"><span><ImageOff aria-hidden="true" className="mx-auto mb-1" />Chưa có ảnh trên web, xem ảnh trong bài viết</span></div>}
+              ? <div className="rounded-xl"><AnhPhongTo src={hd.anh} alt={hd.chuThichAnh ?? hd.ten} chuThich={hd.chuThichAnh} className="aspect-[16/10] w-full object-cover" /></div>
+              : <div className="grid aspect-[16/10] place-items-center rounded-xl bg-[#dbe4f8] px-6 text-center text-sm text-[#1f45b5]/60"><span><ImageOff aria-hidden="true" className="mx-auto mb-1" />Chưa có ảnh trên web, xem ảnh trong bài viết</span></div>}
             <p className={`mt-4 text-sm font-extrabold tracking-widest text-[#16883f] ${chuDay}`}>ĐIỂM {hd.so}</p>
             <h3 className={`text-3xl leading-none font-extrabold text-[#1f45b5] ${chuDay}`}>{hd.ten}</h3>
             <p className={`mt-1 text-lg text-[#1f45b5]/75 ${chuTay}`}>{hd.ngay} · {hd.noi}{hd.ganDung ? ' *' : ''}</p>
             <p className="mt-2 text-sm leading-6 text-slate-600">{hd.moTa}</p>
             <Link href={`/diemden/${hd.so}`} className={`mt-3 mr-4 inline-flex items-center gap-1 rounded-full bg-[#1f45b5] px-4 py-2 text-sm font-bold text-white transition hover:-translate-y-0.5 ${chuDay}`}>Xem trang điểm đến →</Link>
             {hd.baiViet && <a href={hd.baiViet} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[#1f45b5] underline decoration-[#dbe4f8] underline-offset-4 hover:decoration-[#1f45b5]">Đọc bài trên fanpage <ArrowUpRight aria-hidden="true" size={15} /></a>}
+            {hd.lenBao && (
+              <a href={hd.lenBao.link} target="_blank" rel="noopener noreferrer"
+                className="group mt-4 flex -rotate-1 items-center gap-3 rounded-xl border-2 border-dashed border-[#16883f] bg-[#f3fbf5] px-3 py-2 transition hover:rotate-0">
+                <Newspaper aria-hidden="true" size={22} className="shrink-0 text-[#16883f]" />
+                <span className="leading-tight">
+                  <span className={`block text-sm font-extrabold text-[#16883f] uppercase ${chuDay}`}>Lên báo!</span>
+                  <span className={`block text-base text-[#1f45b5] ${chuTay}`}>{hd.lenBao.bao} kể lại chuyến đi · {hd.lenBao.ngay}</span>
+                </span>
+                <ArrowUpRight aria-hidden="true" size={16} className="ml-auto shrink-0 text-[#16883f] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            )}
             {hd.ganDung && <p className="mt-2 text-xs text-slate-400">* Vị trí ghim chỉ đúng tới mức huyện.</p>}
           </motion.div>
         </AnimatePresence>

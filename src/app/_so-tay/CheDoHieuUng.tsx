@@ -1,19 +1,54 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
+import { Sparkles } from 'lucide-react';
 
-// Hiệu ứng luôn bật cho mọi người xem (không còn nút bật/tắt).
-export function useBatHieuUng() {
-  return true;
+// Bật/tắt hiệu ứng chuyển động. Mặc định TẮT khi vào web; người xem bấm nút để bật,
+// lựa chọn được nhớ trong trình duyệt.
+const KHOA = 'tntn-hieu-ung-v2';
+const SU_KIEN = 'tntn-hieu-ung-doi';
+
+function docLuaChon(): boolean {
+  try { return localStorage.getItem(KHOA) === 'bat'; } catch { return false; }
 }
 
-// Gắn lớp .hieu-ung lên <html> để các hiệu ứng CSS (đung đưa, nhấp nháy…) chạy
+function dangKy(capNhat: () => void) {
+  window.addEventListener(SU_KIEN, capNhat);
+  window.addEventListener('storage', capNhat);
+  return () => { window.removeEventListener(SU_KIEN, capNhat); window.removeEventListener('storage', capNhat); };
+}
+
+export function useBatHieuUng() {
+  return useSyncExternalStore(dangKy, docLuaChon, () => false);
+}
+
+function datHieuUng(bat: boolean) {
+  try { localStorage.setItem(KHOA, bat ? 'bat' : 'tat'); } catch { /* bỏ qua */ }
+  window.dispatchEvent(new Event(SU_KIEN));
+}
+
+// Gắn lớp .hieu-ung lên <html> để các hiệu ứng CSS (đung đưa, nhấp nháy…) chạy khi được bật
 export function DongBoLopHieuUng() {
+  const bat = useBatHieuUng();
   useEffect(() => {
-    document.documentElement.classList.add('hieu-ung');
+    document.documentElement.classList.toggle('hieu-ung', bat);
     return () => document.documentElement.classList.remove('hieu-ung');
-  }, []);
+  }, [bat]);
   return null;
+}
+
+export function NutHieuUng({ chuDay }: { chuDay: string }) {
+  const bat = useBatHieuUng();
+  return (
+    <button type="button" onClick={() => datHieuUng(!bat)} aria-pressed={bat} title={bat ? 'Tắt hiệu ứng chuyển động' : 'Bật hiệu ứng chuyển động'}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold whitespace-nowrap uppercase ring-1 transition ${chuDay} ${bat ? 'bg-[#dff3e4] text-[#13703a] ring-white' : 'bg-white/10 text-white ring-white/40 hover:bg-white/20'}`}>
+      <Sparkles aria-hidden="true" size={16} className={bat ? 'hieu-ung:animate-[nhap-nhay_2.4s_ease-in-out_infinite]' : ''} />
+      <span className="hidden sm:inline">Hiệu ứng</span>
+      <span className={`relative inline-block h-4 w-7 rounded-full transition ${bat ? 'bg-[#16883f]' : 'bg-white/35'}`}>
+        <span className={`absolute top-0.5 size-3 rounded-full bg-white shadow transition-all ${bat ? 'left-3.5' : 'left-0.5'}`} />
+      </span>
+    </button>
+  );
 }
 
 // Link cũ có dấu gạch (#ho-chieu, #ban-do…) vẫn cuộn đúng mục mới (#hochieu, #bando…)
@@ -26,6 +61,7 @@ export function DoiLinkCu() {
       if (!moi) return;
       history.replaceState(null, '', '#' + moi);
       document.getElementById(moi)?.scrollIntoView();
+      window.dispatchEvent(new HashChangeEvent('hashchange')); // để tab đúng (vd Hộ chiếu) tự mở
     };
     doi();
     window.addEventListener('hashchange', doi);

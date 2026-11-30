@@ -94,12 +94,21 @@ export default function HoChieu({ chuDay, chuTay }: { chuDay: string; chuTay: st
       <AnimatePresence mode="wait">
         {!ketQua || !tv ? (
           <motion.div key={ketQua ? 'khong-thay' : 'bia'} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, rotateY: -70 }}
-            transition={{ duration: 0.4 }} className="mx-auto mt-10 max-w-xs" style={{ transformOrigin: 'left center', perspective: 1200 }}>
-            <div className="relative flex aspect-[3/4] flex-col items-center justify-center gap-4 rounded-[1.4rem] bg-[#1f45b5] p-8 text-center text-white shadow-[8px_10px_0_#dbe4f8]">
+            transition={{ duration: 0.4 }} className="mx-auto mt-8 grid max-w-3xl items-center gap-8 sm:grid-cols-[1fr_14rem]" style={{ transformOrigin: 'right center', perspective: 1200 }}>
+            <ul className="order-2 space-y-3 sm:order-1">
+              {[['1', 'Thông tin của bạn', 'Họ tên, tổ, ban và ngày vào Đội.'], ['2', 'Con dấu từng hoạt động', 'Mỗi buổi tham gia là một con dấu, kèm số buổi và điểm.'], ['3', 'Mã QR và file Excel', 'Lưu lại hoặc tải bảng hoạt động về máy.']].map(([so, ten, mo]) => (
+                <li key={so} className="relative flex items-start gap-3 rounded-2xl bg-white p-4">
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-2xl border-2 border-[#1f45b5]/25" />
+                  <span className={`grid size-9 shrink-0 place-items-center rounded-full bg-[#1f45b5] text-lg font-extrabold text-white ${chuDay}`}>{so}</span>
+                  <span><span className={`block text-lg leading-tight font-extrabold text-[#1f45b5] ${chuDay}`}>{ten}</span><span className="block text-sm leading-5 text-slate-600">{mo}</span></span>
+                </li>
+              ))}
+            </ul>
+            <div className="relative order-1 mx-auto flex aspect-[3/4] w-full max-w-[14rem] flex-col items-center justify-center gap-4 rounded-[1.4rem] sm:order-2 bg-[#1f45b5] p-8 text-center text-white shadow-[8px_10px_0_#dbe4f8]">
               <span aria-hidden="true" className="absolute inset-3 rounded-[1rem] border-2 border-sky-300/40" />
               <p className={`text-lg tracking-[0.3em] text-sky-200 uppercase ${chuDay}`}>Hộ chiếu</p>
               <img src="/logo.png" alt="" className="size-24 rounded-full ring-4 ring-sky-300/50" />
-              <p className={`text-3xl leading-none font-extrabold uppercase ${chuDay}`}>Tình nguyện</p>
+              <p className={`text-3xl leading-[1.15] font-extrabold uppercase ${chuDay}`}>Tình nguyện</p>
               <p className={`text-base text-sky-200 ${chuTay}`}>
                 {ketQua?.loi ? 'Chưa mở được hộ chiếu, thử lại sau nhé.' : ketQua ? `Không tìm thấy mã ${ketQua.ma}, bạn kiểm tra lại nhé.` : 'Mỗi hoạt động là một con dấu'}
               </p>

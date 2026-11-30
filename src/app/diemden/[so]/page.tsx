@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, ImageOff, MapPin } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, ImageOff, MapPin, Newspaper } from 'lucide-react';
 import KhungSoTay, { tay, td } from '../../_so-tay/KhungSoTay';
 import { AnhPhongTo, HienDan } from '../../_so-tay/ChuyenDong';
 import { ChuNhay } from '../../_so-tay/HieuUng';
@@ -45,7 +45,7 @@ export default async function TrangDiemDen({ params }: { params: Promise<{ so: s
             <Doodle loai="sao" className="-top-1 -left-14 size-11 -rotate-12" />
             <Doodle loai="sao" className="top-10 -right-14 size-9 rotate-12" />
             <p className={`text-3xl sm:text-4xl ${td}`} style={{ color: "#4a63a8" }}>Điểm đến #{d.so}</p>
-            <h1 className={`mt-1 text-5xl leading-[0.95] font-extrabold tracking-wide text-[#1f45b5] uppercase sm:text-7xl ${td}`} style={{ textShadow: '4px 4px 0 #dbe4f8' }}>
+            <h1 className={`mt-1 pt-2 text-5xl leading-[1.12] font-extrabold tracking-wide text-[#1f45b5] uppercase sm:text-7xl ${td}`} style={{ textShadow: '4px 4px 0 #dbe4f8' }}>
               <ChuNhay chu={d.ten} tre={0.1} />
             </h1>
           </HienDan>
@@ -102,6 +102,16 @@ export default async function TrangDiemDen({ params }: { params: Promise<{ so: s
               <a href={d.baiViet} target="_blank" rel="noopener noreferrer"
                 className={`flex items-center justify-center gap-2 rounded-full bg-[#1f45b5] px-5 py-3 text-lg font-bold text-white shadow-[4px_4px_0_#dbe4f8] transition hover:-translate-y-0.5 ${td}`}>
                 Đọc bài trên fanpage <ArrowUpRight aria-hidden="true" size={18} />
+              </a>
+            )}
+            {d.lenBao && (
+              <a href={d.lenBao.link} target="_blank" rel="noopener noreferrer"
+                className="flex -rotate-1 items-center gap-3 rounded-xl border-2 border-dashed border-[#16883f] bg-white px-4 py-3 transition hover:rotate-0">
+                <Newspaper aria-hidden="true" size={22} className="shrink-0 text-[#16883f]" />
+                <span className="leading-tight">
+                  <span className={`block text-sm font-extrabold text-[#16883f] uppercase ${td}`}>Lên báo!</span>
+                  <span className={`block text-base text-[#1f45b5] ${tay}`}>{d.lenBao.bao} · {d.lenBao.ngay}</span>
+                </span>
               </a>
             )}
           </HienDan>

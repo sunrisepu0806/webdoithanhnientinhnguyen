@@ -3,6 +3,7 @@
 export type DiemDen = {
   so: number; lat: number; lon: number; trongQuyNhon: boolean; ganDung?: boolean;
   ten: string; ngay: string; noi: string; moTa: string; anh?: string; chuThichAnh?: string; baiViet?: string; the?: string[];
+  lenBao?: { bao: string; ngay: string; link: string }; // bài báo viết về hoạt động này
 };
 
 export const diemDen: DiemDen[] = [
@@ -92,5 +93,6 @@ export const diemDen: DiemDen[] = [
     moTa: 'Khơi thông mương rãnh, lắp đèn năng lượng mặt trời, gửi quần áo quyên góp, giao lưu văn nghệ, trao 30 suất quà và đốt lửa trại cùng bà con.',
     anh: '/hoat-dong/m6-trao-qua.jpg', chuThichAnh: 'Trao quà đến bà con trong Mùa hè xanh 2026',
     baiViet: 'https://www.facebook.com/DTNTNQNU/posts/pfbid0yKLuGq8ANkVNW5GRe4Zerv38Cf4TPZCxVpaqwGyGQnW4iQwaU39rVk1R5H2ESckTl',
+    lenBao: { bao: 'Báo Gia Lai', ngay: 'Thứ Tư, 15.7.2026', link: 'https://baogialai.com.vn/bao-gia-lai-so-thu-tu-ngay-15-7-2026-post592442.html' },
   },
 ];
