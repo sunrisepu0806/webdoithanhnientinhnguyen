@@ -5,6 +5,7 @@ import { ArrowLeft, Circle, CircleAlert, CircleCheck, Eye, EyeOff, FlaskConical,
 import { FANPAGE } from '../_trang-chu/noi-dung';
 import KhuThanhVien, { type BaoCao, type Nguoi } from './KhuThanhVien';
 import { BiaHoChieu } from './SoHoChieu';
+import DiemDanhQR from './DiemDanhQR';
 
 // BẢN THỬ TRÊN MÁY: gọi máy chủ web chính, máy chủ này gọi trang quản trị đang dùng Firebase giả lập.
 // Trang này chỉ cho thành viên xem thông tin của mình; mọi quyền quản lý nằm ở trang quản trị.
@@ -62,11 +63,20 @@ export default function DangNhap({ chuDay, chuTay }: { chuDay: string; chuTay: s
   const [conCho, setConCho] = useState(0);
   const [dangGui, setDangGui] = useState(false);
   const [nguoi, setNguoi] = useState<Nguoi | null>(null);
+  // Báo thành công trong khu thành viên tự ẩn, để không dính mãi ở mọi mục
+  const daVao = !!nguoi;
+  useEffect(() => {
+    if (!thongBao || !daVao) return;
+    const hen = setTimeout(() => setThongBao(''), 5000);
+    return () => clearTimeout(hen);
+  }, [thongBao, daVao]);
   const [baoCao, setBaoCao] = useState<BaoCao>(null);
   const khoaGui = useRef(false);
   const link = useRef(''); // mã để đặt mật khẩu mới, chỉ giữ trong bộ nhớ
   const [lanDau, setLanDau] = useState(false);
   const [tenSau, setTenSau] = useState(''); // đặt mật khẩu xong thì đăng nhập luôn bằng tên này
+  // Mã QR hoạt động vừa quét (?diem-danh=…), giữ trong bộ nhớ đến khi điểm danh xong
+  const [maQr, setMaQr] = useState('');
   const tieuDe = useRef<HTMLHeadingElement>(null);
   const daChuyen = useRef(false);
 
@@ -109,6 +119,12 @@ export default function DangNhap({ chuDay, chuTay }: { chuDay: string; chuTay: s
     }
     const hen = setTimeout(async () => {
       if (docLink()) return;
+      const qr = new URLSearchParams(location.search).get('diem-danh');
+      if (qr) {
+        // Bỏ mã khỏi thanh địa chỉ để tải lại trang hay chia sẻ link không mang theo mã
+        if (/^[\w.-]{1,80}$/.test(qr)) setMaQr(qr);
+        history.replaceState(history.state, '', location.pathname);
+      }
       const kq = await goi('toi');
       if (bo || link.current) return;
       if (kq.nguoi) { setNguoi(kq.nguoi); setBaoCao(kq.baoCao ?? null); setBuoc('xong'); }
@@ -255,6 +271,7 @@ export default function DangNhap({ chuDay, chuTay }: { chuDay: string; chuTay: s
   if (buoc === 'xong' && nguoi) return (
     <div className="px-4 py-5 sm:px-8 sm:py-8">
       <div className="mx-auto max-w-6xl">{banThu}</div>
+      {maQr && <DiemDanhQR ma={maQr} chuDay={chuDay} bo={() => setMaQr('')} xongThi={taiLai} hetPhien={taiLai} />}
       <KhuThanhVien chuDay={chuDay} chuTay={chuTay} nguoi={nguoi} baoCao={baoCao} dangGui={dangGui} tieuDe={tieuDe} taiLai={taiLai}
         thongBao={<>{baoXong}{loi && <BaoLoi id="loi-dang-nhap">{loi}</BaoLoi>}</>}
         doiMatKhau={() => sang('mat-khau-cu')} dangXuat={dangXuat} />
@@ -279,6 +296,7 @@ export default function DangNhap({ chuDay, chuTay }: { chuDay: string; chuTay: s
               <form onSubmit={dangNhap} noValidate>
                 <h1 ref={tieuDe} id="tieu-de-dang-nhap" tabIndex={-1} className={kieuTieuDe}>Đăng nhập</h1>
                 <p className={`mt-1 text-lg text-slate-700 ${chuTay}`}>Xem điểm và hoạt động của bạn</p>
+                {maQr && <p className="mt-4 rounded-xl bg-[#e8eefc] px-4 py-3 text-base leading-6 text-[#1f3a8a]"><strong>Bạn vừa quét QR điểm danh.</strong> Đăng nhập xong sẽ có nút Điểm danh. Nếu mã đã đổi, bạn quét lại QR trên màn hình nhé.</p>}
                 {baoXong}
                 <label htmlFor="ten-dang-nhap" className="mt-5 block text-base font-semibold text-[#1f45b5]">Mã sinh viên</label>
                 <input id="ten-dang-nhap" inputMode="numeric" value={ten} onChange={e => doiO(setTen)(e.target.value)} maxLength={254} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}

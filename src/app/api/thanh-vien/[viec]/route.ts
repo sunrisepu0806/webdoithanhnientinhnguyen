@@ -4,7 +4,7 @@ import { duocThu, traLoi } from '@/lib/thanh-vien-thu';
 
 const COOKIE = 'tntn_thanh_vien';
 const VIEC: Record<string, string> = {
-  'dang-nhap': 'login', toi: 'me', 'dat-mat-khau': 'password', 'doi-mat-khau': 'change', quy: 'fee', 'quy-chon': 'fee-choice', 'quy-size': 'fee-size', 'dang-xuat': 'logout', 'dang-xuat-het': 'logout-all',
+  'dang-nhap': 'login', toi: 'me', 'dat-mat-khau': 'password', 'doi-mat-khau': 'change', quy: 'fee', 'quy-chon': 'fee-choice', 'quy-size': 'fee-size', 'dang-xuat': 'logout', 'dang-xuat-het': 'logout-all', 'thong-bao': 'notices', 'diem-danh': 'self-checkin',
 };
 
 export async function POST(request: Request, { params }: { params: Promise<{ viec: string }> }) {
@@ -20,18 +20,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ vie
   const kho = await cookies();
   const phien = kho.get(COOKIE)?.value;
   if (viec === 'toi' && !phien) return traLoi({ nguoi: null });
-  if (viec.startsWith('quy') && !phien) return traLoi({ loi: 'Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.' }, 401);
+  if ((viec.startsWith('quy') || viec === 'thong-bao' || viec === 'diem-danh') && !phien) return traLoi({ loi: 'Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.' }, 401);
   // Chỉ chuyển đúng các ô cần thiết. Xem thông tin chỉ dựa vào phiên, không nhận mã sinh viên từ trình duyệt.
   const gui = viec === 'dang-nhap' ? { identifier: vao.ten, password: vao.matKhau, remember: vao.nho === true }
     : viec === 'doi-mat-khau' ? { password: vao.matKhau }
     : viec === 'dat-mat-khau' ? { token: vao.link, password: vao.matKhau }
     : viec === 'quy-chon' ? { ky: vao.ky, khoan: vao.khoan, mua: vao.mua }
-    : viec === 'quy-size' ? { ky: vao.ky, kieu: vao.kieu, size: vao.size } : {};
+    : viec === 'quy-size' ? { ky: vao.ky, kieu: vao.kieu, size: vao.size }
+    : viec === 'diem-danh' ? { ma: vao.ma } : {};
 
   const kq = await goiQuanTri(VIEC[viec], gui, phien);
   if (!kq) return traLoi({ loi: 'Chưa kết nối được trang quản trị thử. Hãy kiểm tra cổng 3001 và Firebase giả lập.' }, 503);
   if (kq.status >= 400) {
-    if (kq.status === 401 && (viec === 'toi' || viec === 'doi-mat-khau' || viec.startsWith('quy') || viec.startsWith('dang-xuat'))) {
+    if (kq.status === 401 && (viec === 'toi' || viec === 'doi-mat-khau' || viec.startsWith('quy') || viec === 'thong-bao' || viec === 'diem-danh' || viec.startsWith('dang-xuat'))) {
       kho.delete(COOKIE);
       if (viec === 'toi') return traLoi({ nguoi: null });
     }
@@ -53,6 +54,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ vie
   }
   if (viec === 'doi-mat-khau') return traLoi({ doiMatKhau: kq.duLieu.changeToken, nho: kq.duLieu.remember });
   if (viec.startsWith('quy')) return traLoi({ phieu: kq.duLieu.phieu });
+  if (viec === 'diem-danh') return traLoi({ ketQua: kq.duLieu.ketQua });
+  if (viec === 'thong-bao') return traLoi({ thongBao: Array.isArray(kq.duLieu.thongBao) ? kq.duLieu.thongBao : [] });
   if (viec === 'toi') return traLoi({ nguoi: kq.duLieu.user, baoCao: kq.duLieu.report });
   if (viec.startsWith('dang-xuat')) kho.delete(COOKIE);
   return traLoi({ ok: true });

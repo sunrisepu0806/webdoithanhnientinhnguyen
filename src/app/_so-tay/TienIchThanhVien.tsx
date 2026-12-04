@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type ReactNode } from 'react';
-import { Award, Bell, CalendarPlus, CircleCheck, Clock, FlaskConical, MapPin, QrCode, X } from 'lucide-react';
+import { Award, CalendarPlus, CircleCheck, Clock, FlaskConical, MapPin, QrCode, X } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 
 export type Nguoi = { mssv: string; name: string; group: string };
@@ -188,30 +188,5 @@ export function LichMau({ ds, traLoi, doi }: { ds: Buoi[]; traLoi: Record<string
       <div className="mt-4"><NhanMau>Lịch mẫu, lựa chọn chưa được gửi đi</NhanMau></div>
       <ul className="mt-4 grid gap-4 xl:grid-cols-2">{ds.map(b => <TheLich key={b.id} b={b} traLoi={traLoi[b.id]} doi={t => doi(b.id, t)} />)}</ul>
     </>
-  );
-}
-
-const THONG_BAO = [
-  { id: 'tb-1', ten: 'Thông báo mẫu về lịch hoạt động', chu: 'Sau này, thay đổi về giờ hoặc địa điểm có thể hiện ở đây.' },
-  { id: 'tb-2', ten: 'Thông báo mẫu về đợt quỹ', chu: 'Sau này, thời gian đóng quỹ có thể hiện ở đây.' },
-];
-export function ThongBaoMau({ daDoc, doc, kieu }: { daDoc: string[]; doc: (id: string) => void; kieu: string }) {
-  const con = THONG_BAO.filter(t => !daDoc.includes(t.id));
-  return (
-    <section aria-labelledby="thong-bao" className="mt-5 rounded-2xl border-2 border-[#c9d6f5] p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="thong-bao" className={`flex items-center gap-2 ${kieu}`}><Bell aria-hidden="true" size={22} /> Thông báo{con.length > 0 && ` (${con.length})`}</h3>
-        <NhanMau />
-      </div>
-      <div role="status">{!con.length && <p className="mt-2 text-base leading-7 text-slate-700">Bạn đã đọc hết thông báo.</p>}</div>
-      <ul className="divide-y divide-[#dbe4f8]">
-        {con.map(t => (
-          <li key={t.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 last:pb-0">
-            <div className="min-w-0 flex-1 basis-60 text-base leading-6"><p className="font-semibold text-slate-800">{t.ten}</p><p className="text-slate-700">{t.chu}</p></div>
-            <button type="button" onClick={() => doc(t.id)} aria-label={`Đánh dấu đã đọc: ${t.ten}`} className="min-h-11 text-base font-semibold text-[#1f45b5] underline-offset-4 hover:underline">Đã đọc</button>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

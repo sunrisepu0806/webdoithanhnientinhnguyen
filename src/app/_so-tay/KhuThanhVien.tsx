@@ -5,7 +5,9 @@ import { BookOpen, CalendarClock, CalendarDays, ChevronRight, CircleUserRound, C
 import { FANPAGE } from '../_trang-chu/noi-dung';
 import SoHoChieu from './SoHoChieu';
 import QuyThanhVien from './QuyThanhVien';
-import { CotMoc, LichMau, MaDiemDanh, MucTieu, ThongBaoMau, ngay, soBuoi, soDiem, taiExcel, taoLichMau, xoaMucTieu, type HoatDong, type Nguoi, type TraLoi } from './TienIchThanhVien';
+import ThongBaoThanhVien from './ThongBaoThanhVien';
+import QuetQrDiemDanh from './QuetQrDiemDanh';
+import { CotMoc, LichMau, MaDiemDanh, MucTieu, ngay, soBuoi, soDiem, taiExcel, taoLichMau, xoaMucTieu, type HoatDong, type Nguoi, type TraLoi } from './TienIchThanhVien';
 
 export type { Nguoi };
 export type BaoCao = { totalPoints: number; totalSessions: number; records: HoatDong[] } | null;
@@ -112,7 +114,6 @@ export default function KhuThanhVien({ chuDay, chuTay, nguoi, baoCao: baoCaoThat
   // Lựa chọn ở các phần mẫu chỉ giữ trong bộ nhớ, mất khi tải lại trang
   const [lich] = useState(taoLichMau);
   const [traLoi, setTraLoi] = useState<Record<string, TraLoi | undefined>>({});
-  const [daDoc, setDaDoc] = useState<string[]>([]);
 
   const chuaCo = !!baoCaoThat && !baoCaoThat.records.length;
   const xemMau = chonMau && chuaCo;
@@ -169,6 +170,7 @@ export default function KhuThanhVien({ chuDay, chuTay, nguoi, baoCao: baoCaoThat
             </dl>
           )}
           <MaDiemDanh nguoi={nguoi} chuDay={chuDay} />
+          <QuetQrDiemDanh chuDay={chuDay} xongThi={taiLai} hetPhien={taiLai} />
         </section>
         <nav aria-label="Khu thành viên" className={`grid grid-cols-3 gap-1 rounded-2xl border-2 border-[#c9d6f5] bg-white p-1.5 ${rong ? 'lg:grid-cols-6' : 'lg:grid-cols-1'}`}>
           {MUC.map(([id, ten, Hinh]) => (
@@ -193,7 +195,7 @@ export default function KhuThanhVien({ chuDay, chuTay, nguoi, baoCao: baoCaoThat
           </div>
         )}
 
-        {muc === 'tong-quan' && <ThongBaoMau daDoc={daDoc} doc={id => setDaDoc(cu => [...cu, id])} kieu={h3} />}
+        {muc === 'tong-quan' && <ThongBaoThanhVien mssv={nguoi.mssv} kieu={h3} hetPhien={taiLai} />}
         {muc === 'tong-quan' && (trong ?? (
           <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
             <div>
