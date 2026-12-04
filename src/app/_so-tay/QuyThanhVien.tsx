@@ -17,6 +17,8 @@ type Phieu = {
   coAo: boolean; ao: DangKy | null; doiSize: boolean;
   thieuGia: Khoan[]; // kỳ còn đăng ký trước: khoản chưa có giá
 };
+// Bản thử trên máy: hiện nhãn thử và mẫu QR chuyển khoản. Web thật chỉ thu tay qua tổ trưởng.
+const BAN_THU = process.env.NODE_ENV === 'development';
 const TEN: Record<Khoan, string> = { ao: 'Áo', day: 'Dây', quy: 'Quỹ' };
 const tien = (n: number) => n.toLocaleString('vi-VN') + 'đ';
 const daDu = (p: Phieu) => p.dongDu ?? p.daNop > 0;
@@ -71,7 +73,7 @@ export default function QuyThanhVien({ kieu }: { kieu: string }) {
   return (
     <>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#fff4d6] px-2.5 py-1 text-base leading-5 font-semibold text-[#5c3800]"><FlaskConical aria-hidden="true" size={16} className="shrink-0" /> Bản thử, không chuyển tiền thật</span>
+        {BAN_THU ? <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#fff4d6] px-2.5 py-1 text-base leading-5 font-semibold text-[#5c3800]"><FlaskConical aria-hidden="true" size={16} className="shrink-0" /> Bản thử, không chuyển tiền thật</span> : <span />}
         <button type="button" disabled={dangGui} onClick={() => void chay(() => goi('quy'))} className="inline-flex min-h-11 items-center gap-1.5 text-base font-semibold text-[#1f45b5] underline-offset-4 hover:underline disabled:opacity-60"><RefreshCw aria-hidden="true" size={18} /> Tải lại phiếu</button>
       </div>
       <div aria-live="polite">{loi && <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl bg-[#fff4f2] px-4 py-3 text-base font-semibold text-[#b42318]"><CircleAlert aria-hidden="true" size={20} className="mt-0.5 shrink-0" /> {loi}</p>}</div>
@@ -84,7 +86,7 @@ export default function QuyThanhVien({ kieu }: { kieu: string }) {
             <TrangThai p={p} />
           </div>
           <p className="mt-1 text-base text-slate-700">{p.loai === 'moi' ? 'Thành viên mới: bắt buộc đóng áo, dây và quỹ.' : 'Thành viên cũ: bắt buộc đóng quỹ, áo và dây chỉ mua nếu muốn.'}</p>
-          {p.ky.trangThai === 'nhap' && <p className="mt-2 rounded-xl bg-[#f4f7fd] px-4 py-3 text-base leading-6 text-slate-800">Đội đang nhận đăng ký áo, dây để đặt xưởng. Bạn đăng ký trước, khi thủ quỹ mở thu mới chuyển tiền.</p>}
+          {p.ky.trangThai === 'nhap' && <p className="mt-2 rounded-xl bg-[#f4f7fd] px-4 py-3 text-base leading-6 text-slate-800">Đội đang nhận đăng ký áo, dây để đặt xưởng. Bạn đăng ký trước, khi thủ quỹ mở thu mới nộp tiền.</p>}
           <dl className="mt-4 max-w-md space-y-2 text-base leading-6">
             {p.khoan.map(k => <div key={k.khoan} className="flex justify-between gap-4"><dt className="text-slate-700">{TEN[k.khoan]}</dt><dd className="font-semibold text-slate-800 tabular-nums">{gia(k.soTien)}</dd></div>)}
             <div className="flex items-baseline justify-between gap-4 border-t-2 border-[#c9d6f5] pt-2"><dt className="font-bold text-[#1f45b5]">Tổng</dt><dd className="text-2xl font-bold text-[#1f45b5] tabular-nums">{p.khoan.some(k => !k.soTien) ? 'Báo sau' : tien(p.tong)}</dd></div>
@@ -99,8 +101,8 @@ export default function QuyThanhVien({ kieu }: { kieu: string }) {
                   <span className="tabular-nums">{gia(p.giaMuaThem![k])}</span>
                 </label>
               ))}
-              <p className="text-base leading-6 text-slate-700">{p.chonDuoc ? (p.ky.trangThai === 'nhap' ? 'Chọn trước để Đội đặt xưởng đủ số lượng.' : 'Chọn xong rồi mới chuyển tiền.')
-                : p.ky.trangThai === 'dong' ? 'Đợt thu đã đóng.' : p.daNop || p.dangKiemTra ? 'Không đổi được sau khi đã chuyển tiền.'
+              <p className="text-base leading-6 text-slate-700">{p.chonDuoc ? (p.ky.trangThai === 'nhap' ? 'Chọn trước để Đội đặt xưởng đủ số lượng.' : 'Chọn xong rồi mới nộp tiền.')
+                : p.ky.trangThai === 'dong' ? 'Đợt thu đã đóng.' : p.daNop || p.dangKiemTra ? 'Không đổi được sau khi đã nộp tiền.'
                 : 'Thủ quỹ đã chốt danh sách gửi xưởng. Bạn liên hệ thủ quỹ nếu cần đổi.'}</p>
             </fieldset>
           )}
@@ -114,9 +116,9 @@ export default function QuyThanhVien({ kieu }: { kieu: string }) {
               <p className="whitespace-pre-line">{p.ky.huongDan}</p>
               <p className="mt-2">Tổng cần nộp <strong className="tabular-nums">{tien(p.tong)}</strong>. Nộp cho tổ trưởng của bạn; tổ trưởng nhận tiền mục nào sẽ tích mục đó.</p>
               <p>Nộp đủ các mục thì phiếu chuyển thành Đã đóng đủ.</p>
-              <p className="font-bold text-[#b42318]">Bản thử: không nộp tiền thật.</p>
+              {BAN_THU && <p className="font-bold text-[#b42318]">Bản thử: không nộp tiền thật.</p>}
             </div>
-          ) : p.ma ? (
+          ) : p.ma && BAN_THU ? (
             <div className="mt-5 grid items-center gap-4 rounded-2xl bg-[#f4f7fd] p-4 sm:grid-cols-[auto_minmax(0,1fr)]">
               <div className="mx-auto w-fit rounded-xl bg-white p-2"><QRCodeSVG value={`THU NGHIEM - KHONG CHUYEN TIEN - ${p.ma}`} size={140} level="M" title="Mã QR thử nghiệm, không dùng để chuyển tiền" /></div>
               <div className="text-base leading-7 text-slate-800">
@@ -128,7 +130,7 @@ export default function QuyThanhVien({ kieu }: { kieu: string }) {
             </div>
           ) : (
             <p className="mt-5 flex items-center gap-2 rounded-2xl bg-[#f4f7fd] p-4 text-base font-semibold text-[#17368f]">
-              {p.ky.trangThai === 'nhap' ? <><Lock aria-hidden="true" size={20} className="shrink-0" /> Chưa thu tiền. Khi thủ quỹ mở thu, mã chuyển khoản sẽ hiện ở đây.</>
+              {p.ky.trangThai === 'nhap' ? <><Lock aria-hidden="true" size={20} className="shrink-0" /> Chưa thu tiền. Khi thủ quỹ mở thu, cách nộp tiền sẽ hiện ở đây.</>
                 : daDu(p) ? <><CircleCheck aria-hidden="true" size={20} className="shrink-0 text-[#16883f]" /> Cảm ơn bạn đã đóng đủ.</>
                 : p.daNop ? <><CircleAlert aria-hidden="true" size={20} className="shrink-0" /> Đã nộp {(p.daTich ?? []).map(k => TEN[k].toLowerCase()).join(', ')}. Còn {p.khoan.filter(x => !(p.daTich ?? []).includes(x.khoan)).map(x => `${TEN[x.khoan].toLowerCase()} ${tien(x.soTien)}`).join(', ')}{p.ky.trangThai === 'mo' ? ', bạn nộp tiếp cho tổ trưởng.' : '.'}</>
                 : p.coAo && !p.ao && p.ky.trangThai === 'mo' && !p.dangKiemTra ? <><Shirt aria-hidden="true" size={20} className="shrink-0" /> {p.ky.cachThu === 'thu-cong' ? 'Chọn size áo ở trên trước khi nộp tiền.' : 'Chọn size áo ở trên để nhận mã chuyển khoản.'}</>

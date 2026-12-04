@@ -18,9 +18,9 @@ const MUC = [
   ['tong-quan', 'Tổng quan', LayoutDashboard], ['hoat-dong', 'Hoạt động', CalendarDays], ['lich', 'Lịch', CalendarClock],
   ['ho-chieu', 'Hộ chiếu', BookOpen], ['quy', 'Quỹ', Wallet], ['tai-khoan', 'Tài khoản', CircleUserRound],
 ] as const;
-// Lịch và Quỹ còn là bản mẫu, chỉ hiện khi chạy thử trên máy
+// Lịch còn là bản mẫu, chỉ hiện khi chạy thử trên máy. Quỹ trên web thật chỉ thu tay qua tổ trưởng.
 const BAN_THU = process.env.NODE_ENV === 'development';
-const MUC_HIEN = BAN_THU ? MUC : MUC.filter(([id]) => id !== 'lich' && id !== 'quy');
+const MUC_HIEN = BAN_THU ? MUC : MUC.filter(([id]) => id !== 'lich');
 const SO_GAN_DAY = 3;
 const SO_THANG = 6;
 const SO_MOI_LAN = 10;
