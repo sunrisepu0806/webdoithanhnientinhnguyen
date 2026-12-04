@@ -7,7 +7,7 @@ import { tay, td } from '../_so-tay/KhungSoTay';
 import { BoLocNetTay } from '../_so-tay/NetVe';
 import DangNhap from '../_so-tay/DangNhap';
 
-export const metadata: Metadata = { title: 'Khu thành viên | Bản thử trên máy', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Khu thành viên', robots: { index: false, follow: false } };
 
 const nen: CSSProperties = {
   backgroundImage: 'linear-gradient(rgba(22,136,63,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(22,136,63,0.06) 1px, transparent 1px)',
@@ -15,9 +15,9 @@ const nen: CSSProperties = {
 };
 
 // Khu riêng của thành viên, không dùng menu và chân trang chung.
-// Bản thử với Firebase giả lập: trên web thật luôn trả về trang 404
+// Trên web thật chỉ mở khi bật NEXT_PUBLIC_MEMBER_AREA=on; tắt thì trả về 404
 export default function TrangDangNhap() {
-  if (process.env.NODE_ENV !== 'development') notFound();
+  if (process.env.NODE_ENV !== 'development' && process.env.NEXT_PUBLIC_MEMBER_AREA !== 'on') notFound();
   return (
     <div data-trang-mau style={nen} className="min-h-dvh bg-white text-slate-700">
       <a href="#noidung" className="fixed top-2 left-2 z-[60] -translate-y-20 rounded-xl bg-white px-4 py-2.5 font-bold text-[#1f45b5] shadow-lg ring-2 ring-[#1f45b5] focus:translate-y-0">Bỏ qua tới nội dung</a>

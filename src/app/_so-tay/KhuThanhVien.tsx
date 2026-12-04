@@ -7,6 +7,7 @@ import SoHoChieu from './SoHoChieu';
 import QuyThanhVien from './QuyThanhVien';
 import ThongBaoThanhVien from './ThongBaoThanhVien';
 import QuetQrDiemDanh from './QuetQrDiemDanh';
+import EmailThanhVien from './EmailThanhVien';
 import { CotMoc, LichMau, MaDiemDanh, MucTieu, ngay, soBuoi, soDiem, taiExcel, taoLichMau, xoaMucTieu, type HoatDong, type Nguoi, type TraLoi } from './TienIchThanhVien';
 
 export type { Nguoi };
@@ -17,6 +18,9 @@ const MUC = [
   ['tong-quan', 'Tổng quan', LayoutDashboard], ['hoat-dong', 'Hoạt động', CalendarDays], ['lich', 'Lịch', CalendarClock],
   ['ho-chieu', 'Hộ chiếu', BookOpen], ['quy', 'Quỹ', Wallet], ['tai-khoan', 'Tài khoản', CircleUserRound],
 ] as const;
+// Lịch và Quỹ còn là bản mẫu, chỉ hiện khi chạy thử trên máy
+const BAN_THU = process.env.NODE_ENV === 'development';
+const MUC_HIEN = BAN_THU ? MUC : MUC.filter(([id]) => id !== 'lich' && id !== 'quy');
 const SO_GAN_DAY = 3;
 const SO_THANG = 6;
 const SO_MOI_LAN = 10;
@@ -95,7 +99,7 @@ function BaoThieu({ nguoi, nutPhu }: { nguoi: Nguoi; nutPhu: string }) {
 
 const HOI_DAP = [
   ['Mình vừa điểm danh nhưng chưa thấy?', 'Đợi khoảng 5 phút rồi bấm Cập nhật. Nếu vẫn thiếu, vào mục Hoạt động và mở phần “Thiếu một buổi điểm danh?”.'],
-  ['Mình quên mật khẩu hoặc tài khoản bị người khác đổi?', 'Liên hệ Ban Chấp hành để đặt lại. Sau đó nhập mã sinh viên vào cả hai ô đăng nhập và đặt mật khẩu mới ngay.'],
+  ['Mình quên mật khẩu hoặc tài khoản bị người khác đổi?', 'Bấm “Quên mật khẩu?” ở trang đăng nhập, link đặt lại sẽ gửi về email bạn đã thêm ở mục này. Chưa có email thì liên hệ Ban Chấp hành để đặt lại về mã sinh viên, rồi đăng nhập và đặt mật khẩu mới ngay.'],
   ['Mình mất điện thoại hoặc quên đăng xuất?', 'Đăng nhập trên thiết bị khác, rồi bấm “Đăng xuất mọi thiết bị” trong mục này.'],
   ['Tên, mã sinh viên hoặc tổ chưa đúng?', 'Nhắn Ban Chấp hành để sửa. Thông tin này được lấy từ danh sách thành viên của Đội.'],
 ];
@@ -151,7 +155,7 @@ export default function KhuThanhVien({ chuDay, chuTay, nguoi, baoCao: baoCaoThat
     : !tatCa.length ? (
       <div className="mt-4 rounded-2xl bg-[#f4f7fd] p-5 text-base leading-7 text-slate-700">
         <p>Chưa có hoạt động nào được ghi nhận. Sau khi bạn được điểm danh, buổi đó sẽ hiện ở đây.</p>
-        <button type="button" onClick={() => setChonMau(true)} className={`mt-2 ${nutChu}`}>Xem thử với dữ liệu mẫu</button>
+        {BAN_THU && <button type="button" onClick={() => setChonMau(true)} className={`mt-2 ${nutChu}`}>Xem thử với dữ liệu mẫu</button>}
       </div>
     ) : null;
 
@@ -172,8 +176,8 @@ export default function KhuThanhVien({ chuDay, chuTay, nguoi, baoCao: baoCaoThat
           <MaDiemDanh nguoi={nguoi} chuDay={chuDay} />
           <QuetQrDiemDanh chuDay={chuDay} xongThi={taiLai} hetPhien={taiLai} />
         </section>
-        <nav aria-label="Khu thành viên" className={`grid grid-cols-3 gap-1 rounded-2xl border-2 border-[#c9d6f5] bg-white p-1.5 ${rong ? 'lg:grid-cols-6' : 'lg:grid-cols-1'}`}>
-          {MUC.map(([id, ten, Hinh]) => (
+        <nav aria-label="Khu thành viên" className={`grid gap-1 rounded-2xl border-2 border-[#c9d6f5] bg-white p-1.5 ${BAN_THU ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'} ${rong ? (BAN_THU ? 'lg:grid-cols-6' : 'lg:grid-cols-4') : 'lg:grid-cols-1'}`}>
+          {MUC_HIEN.map(([id, ten, Hinh]) => (
             <button key={id} type="button" aria-current={muc === id ? 'page' : undefined} onClick={() => setMuc(id)}
               className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-base font-bold transition-colors lg:min-h-12 lg:flex-row lg:gap-2.5 lg:px-3 ${rong ? '' : 'lg:justify-start lg:text-lg'} ${muc === id ? 'bg-[#dbe4f8] text-[#17368f]' : 'text-[#1f45b5] hover:bg-[#f4f7fd]'}`}>
               <Hinh aria-hidden="true" size={22} className="shrink-0" /> {ten}
@@ -195,6 +199,12 @@ export default function KhuThanhVien({ chuDay, chuTay, nguoi, baoCao: baoCaoThat
           </div>
         )}
 
+        {muc === 'tong-quan' && !nguoi.email && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl bg-[#e8eefc] px-4 py-3 text-base leading-6 text-[#1f3a8a]">
+            <p>{nguoi.pendingEmail ? <><strong>Chờ xác nhận email.</strong> Mở email {nguoi.pendingEmail} và bấm link.</> : <><strong>Thêm email</strong> để tự lấy lại mật khẩu khi quên.</>}</p>
+            <button type="button" onClick={() => setMuc('tai-khoan')} className="min-h-11 font-bold underline underline-offset-4">{nguoi.pendingEmail ? 'Gửi lại' : 'Thêm ngay'}</button>
+          </div>
+        )}
         {muc === 'tong-quan' && <ThongBaoThanhVien mssv={nguoi.mssv} kieu={h3} hetPhien={taiLai} />}
         {muc === 'tong-quan' && (trong ?? (
           <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -276,7 +286,7 @@ export default function KhuThanhVien({ chuDay, chuTay, nguoi, baoCao: baoCaoThat
         {muc === 'tai-khoan' && (
           <>
             <dl className="mt-4 divide-y divide-[#dbe4f8] border-y border-[#dbe4f8] text-base leading-6">
-              {[['Họ và tên', nguoi.name], ['Mã sinh viên', nguoi.mssv], ['Tổ', nguoi.group]].map(([nhan, so]) => (
+              {[['Họ và tên', nguoi.name], ['Mã sinh viên', nguoi.mssv], ['Tổ', nguoi.group], ['Email', nguoi.email]].map(([nhan, so]) => (
                 <div key={nhan} className="grid gap-x-4 py-3 sm:grid-cols-[10rem_minmax(0,1fr)]"><dt className="text-slate-600">{nhan}</dt><dd className="font-semibold break-words text-slate-800">{so || 'Chưa có'}</dd></div>
               ))}
             </dl>
@@ -285,6 +295,7 @@ export default function KhuThanhVien({ chuDay, chuTay, nguoi, baoCao: baoCaoThat
               <button type="button" disabled={dangGui} onClick={() => thoat('dang-xuat')} className={nutPhu}><LogOut aria-hidden="true" size={20} /> Đăng xuất</button>
             </div>
             <button type="button" disabled={dangGui} onClick={() => thoat('dang-xuat-het')} className={`mt-2 ${nutChu}`}>Đăng xuất mọi thiết bị</button>
+            <EmailThanhVien key={nguoi.email ?? ''} nguoi={nguoi} kieu={h3} nutPhu={nutPhu} hetPhien={taiLai} />
 
             <h3 className={`mt-6 ${h3}`}>Cần giúp?</h3>
             <div className="mt-2 divide-y divide-[#dbe4f8] border-y border-[#dbe4f8]">

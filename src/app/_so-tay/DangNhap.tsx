@@ -7,13 +7,14 @@ import KhuThanhVien, { type BaoCao, type Nguoi } from './KhuThanhVien';
 import { BiaHoChieu } from './SoHoChieu';
 import DiemDanhQR from './DiemDanhQR';
 
-// BẢN THỬ TRÊN MÁY: gọi máy chủ web chính, máy chủ này gọi trang quản trị đang dùng Firebase giả lập.
+// Gọi máy chủ web chính; máy chủ này gọi trang quản trị bằng khóa riêng (trên máy: trang quản trị dùng Firebase giả lập).
 // Trang này chỉ cho thành viên xem thông tin của mình; mọi quyền quản lý nằm ở trang quản trị.
 // Máy chủ kiểm tra mật khẩu, số lần thử và phiên. Trình duyệt không giữ mật khẩu hay mã phiên.
 type KetQua = { doiMatKhau?: string; nho?: boolean; loi?: string; cho?: number; nguoi?: Nguoi | null; baoCao?: BaoCao };
 type Buoc = 'dang-mo' | 'dang-nhap' | 'quen' | 'mat-khau-cu' | 'dat-moi' | 'xong';
 
 const TOI_THIEU = 10;
+const BAN_THU = process.env.NODE_ENV === 'development';
 
 async function goi(viec: string, duLieu: Record<string, string | boolean> = {}): Promise<KetQua> {
   try {
@@ -77,6 +78,7 @@ export default function DangNhap({ chuDay, chuTay }: { chuDay: string; chuTay: s
   const [tenSau, setTenSau] = useState(''); // đặt mật khẩu xong thì đăng nhập luôn bằng tên này
   // Mã QR hoạt động vừa quét (?diem-danh=…), giữ trong bộ nhớ đến khi điểm danh xong
   const [maQr, setMaQr] = useState('');
+  const [daGuiQuen, setDaGuiQuen] = useState(false);
   const tieuDe = useRef<HTMLHeadingElement>(null);
   const daChuyen = useRef(false);
 
@@ -119,6 +121,14 @@ export default function DangNhap({ chuDay, chuTay }: { chuDay: string; chuTay: s
     }
     const hen = setTimeout(async () => {
       if (docLink()) return;
+      // Link xác nhận email (#xac-nhan-email=…): xác nhận xong mới kiểm tra phiên
+      const xacNhan = /^#xac-nhan-email=([\w-]+)$/.exec(location.hash)?.[1];
+      let baoEmail: KetQua | null = null;
+      if (xacNhan) {
+        history.replaceState(history.state, '', location.pathname);
+        baoEmail = await goi('xac-nhan-email', { link: xacNhan });
+        if (bo) return;
+      }
       const qr = new URLSearchParams(location.search).get('diem-danh');
       if (qr) {
         // Bỏ mã khỏi thanh địa chỉ để tải lại trang hay chia sẻ link không mang theo mã
@@ -129,6 +139,10 @@ export default function DangNhap({ chuDay, chuTay }: { chuDay: string; chuTay: s
       if (bo || link.current) return;
       if (kq.nguoi) { setNguoi(kq.nguoi); setBaoCao(kq.baoCao ?? null); setBuoc('xong'); }
       else { setBuoc('dang-nhap'); setLoi(kq.loi ?? ''); }
+      if (baoEmail) {
+        if (baoEmail.loi) setLoi(baoEmail.loi);
+        else setThongBao(kq.nguoi ? 'Đã xác nhận email. Từ giờ, quên mật khẩu thì link đặt lại gửi về email này.' : 'Đã xác nhận email. Bạn đăng nhập nhé.');
+      }
     });
     window.addEventListener('hashchange', docLink);
     return () => { bo = true; clearTimeout(hen); window.removeEventListener('hashchange', docLink); };
@@ -229,6 +243,16 @@ export default function DangNhap({ chuDay, chuTay }: { chuDay: string; chuTay: s
     });
   }
 
+  function quenMatKhau(e: FormEvent) {
+    e.preventDefault();
+    if (!ten.trim()) { setLoi('Bạn nhập mã sinh viên hoặc email nhé.'); return document.getElementById('ten-quen')?.focus(); }
+    void gui(async () => {
+      const kq = await goi('quen-mat-khau', { ten });
+      if (kq.loi) { setConCho(kq.cho ?? 0); return setLoi(kq.loi); }
+      setDaGuiQuen(true);
+    });
+  }
+
   function dangXuat(viec: 'dang-xuat' | 'dang-xuat-het') {
     void gui(async () => {
       const kq = await goi(viec);
@@ -262,7 +286,7 @@ export default function DangNhap({ chuDay, chuTay }: { chuDay: string; chuTay: s
   const moTaLoi = loi ? 'loi-dang-nhap' : undefined;
   const oLoi = !!loi && !conCho;
   const anHien = { hien, doiHien: () => setHien(!hien) };
-  const banThu = (
+  const banThu = BAN_THU && (
     <p className="mb-5 flex items-center gap-2.5 rounded-xl bg-[#fff4d6] px-4 py-3 text-base leading-6 text-[#5c3800]">
       <FlaskConical aria-hidden="true" size={20} className="shrink-0" /> <span><strong>Bản thử trên máy.</strong> Chỉ dùng tài khoản và mật khẩu giả.</span>
     </p>
@@ -317,14 +341,21 @@ export default function DangNhap({ chuDay, chuTay }: { chuDay: string; chuTay: s
             {buoc === 'quen' && (
               <div>
                 <h1 ref={tieuDe} id="tieu-de-dang-nhap" tabIndex={-1} className={kieuTieuDe}>Quên mật khẩu?</h1>
-                <p className="mt-2 text-base leading-7 text-slate-700">Ban Chấp hành sẽ đặt lại giúp bạn.</p>
-                <ol className="mt-4 list-decimal space-y-3 pl-6 text-base leading-7 text-slate-800 marker:font-bold marker:text-[#1f45b5]">
-                  <li>Liên hệ Ban Chấp hành, cho biết họ tên và mã sinh viên.</li>
-                  <li>Khi được báo đã đặt lại, nhập mã sinh viên vào cả hai ô đăng nhập.</li>
-                  <li>Đặt mật khẩu mới ngay lúc đó.</li>
-                </ol>
-                <p className="mt-4 rounded-xl bg-[#f4f7fd] px-4 py-3 text-base leading-6 text-[#17368f]">Không gửi mật khẩu cho bất kỳ ai, kể cả Ban Chấp hành.</p>
-                <button type="button" onClick={() => sang('dang-nhap')} className={`mt-6 ${nutChinh}`}><ArrowLeft aria-hidden="true" size={22} /> Về đăng nhập</button>
+                {daGuiQuen ? (
+                  <p role="status" className="mt-4 rounded-xl bg-[#dff3e4] px-4 py-3 text-base leading-7 text-[#13703a]"><strong>Đã nhận yêu cầu.</strong> Nếu tài khoản đã có email, link đặt mật khẩu mới sẽ tới trong vài phút. Xem cả mục Spam hoặc Quảng cáo. Link dùng được trong 30 phút.</p>
+                ) : (
+                  <form onSubmit={quenMatKhau} noValidate>
+                    <p className="mt-2 text-base leading-7 text-slate-700">Nhập mã sinh viên hoặc email. Link đặt mật khẩu mới sẽ gửi về email bạn đã thêm trong khu thành viên.</p>
+                    <label htmlFor="ten-quen" className="mt-5 block text-base font-semibold text-[#1f45b5]">Mã sinh viên hoặc email</label>
+                    <input id="ten-quen" value={ten} onChange={e => doiO(setTen)(e.target.value)} maxLength={254} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                      aria-invalid={oLoi} aria-describedby={moTaLoi} className={`mt-1.5 ${oNhap}`} />
+                    {loi && <BaoLoi id="loi-dang-nhap">{loi}</BaoLoi>}
+                    <button type="submit" disabled={dangGui || conCho > 0} className={`mt-5 ${nutChinh}`}>{conCho ? `Thử lại sau ${conCho} giây` : dangGui ? 'Đang gửi…' : 'Gửi link đặt lại'}</button>
+                  </form>
+                )}
+                <p className="mt-5 text-base leading-7 text-slate-700"><strong>Chưa thêm email?</strong> Liên hệ Ban Chấp hành, cho biết họ tên và mã sinh viên. Khi được báo đã đặt lại, nhập mã sinh viên vào cả hai ô đăng nhập rồi đặt mật khẩu mới ngay.</p>
+                <p className="mt-3 rounded-xl bg-[#f4f7fd] px-4 py-3 text-base leading-6 text-[#17368f]">Không gửi mật khẩu cho bất kỳ ai, kể cả Ban Chấp hành.</p>
+                <button type="button" onClick={() => { setDaGuiQuen(false); sang('dang-nhap'); }} className={`mt-6 ${nutChinh}`}><ArrowLeft aria-hidden="true" size={22} /> Về đăng nhập</button>
                 <div className="mt-2 text-center"><a href={FANPAGE} target="_blank" rel="noopener noreferrer" className={nutChu}><MessageCircle aria-hidden="true" size={18} /> Mở fanpage của Đội</a></div>
               </div>
             )}

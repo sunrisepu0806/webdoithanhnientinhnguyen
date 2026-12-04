@@ -30,8 +30,8 @@ const giay: CSSProperties = {
 
 export const menu = [['bando', 'Bản đồ'], ['vedoi', 'Về Đội'], ['nhatky', 'Nhật ký'], ['bangvang', 'Bảng vàng']];
 
-// Khu thành viên (đăng nhập) mới chạy thử trên máy với Firebase giả lập; web thật chưa mở nên chưa hiện nút
-export const CO_KHU_THANH_VIEN = process.env.NODE_ENV === 'development';
+// Khu thành viên (đăng nhập): luôn có khi chạy trên máy; web thật bật bằng NEXT_PUBLIC_MEMBER_AREA=on
+export const CO_KHU_THANH_VIEN = process.env.NODE_ENV === 'development' || process.env.NEXT_PUBLIC_MEMBER_AREA === 'on';
 
 export function MepSong({ len = false, mau = XANH }: { len?: boolean; mau?: string }) {
   return (

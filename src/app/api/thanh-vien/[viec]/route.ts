@@ -5,7 +5,10 @@ import { duocThu, traLoi } from '@/lib/thanh-vien-thu';
 const COOKIE = 'tntn_thanh_vien';
 const VIEC: Record<string, string> = {
   'dang-nhap': 'login', toi: 'me', 'dat-mat-khau': 'password', 'doi-mat-khau': 'change', quy: 'fee', 'quy-chon': 'fee-choice', 'quy-size': 'fee-size', 'dang-xuat': 'logout', 'dang-xuat-het': 'logout-all', 'thong-bao': 'notices', 'diem-danh': 'self-checkin',
+  'quen-mat-khau': 'forgot', email: 'email', 'xac-nhan-email': 'confirm-email',
 };
+// Các việc cần đang đăng nhập
+const CAN_PHIEN = new Set(['quy', 'quy-chon', 'quy-size', 'thong-bao', 'diem-danh', 'email']);
 
 export async function POST(request: Request, { params }: { params: Promise<{ viec: string }> }) {
   const { viec } = await params;
@@ -20,19 +23,22 @@ export async function POST(request: Request, { params }: { params: Promise<{ vie
   const kho = await cookies();
   const phien = kho.get(COOKIE)?.value;
   if (viec === 'toi' && !phien) return traLoi({ nguoi: null });
-  if ((viec.startsWith('quy') || viec === 'thong-bao' || viec === 'diem-danh') && !phien) return traLoi({ loi: 'Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.' }, 401);
+  if (CAN_PHIEN.has(viec) && !phien) return traLoi({ loi: 'Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.' }, 401);
   // Chỉ chuyển đúng các ô cần thiết. Xem thông tin chỉ dựa vào phiên, không nhận mã sinh viên từ trình duyệt.
   const gui = viec === 'dang-nhap' ? { identifier: vao.ten, password: vao.matKhau, remember: vao.nho === true }
     : viec === 'doi-mat-khau' ? { password: vao.matKhau }
     : viec === 'dat-mat-khau' ? { token: vao.link, password: vao.matKhau }
     : viec === 'quy-chon' ? { ky: vao.ky, khoan: vao.khoan, mua: vao.mua }
     : viec === 'quy-size' ? { ky: vao.ky, kieu: vao.kieu, size: vao.size }
-    : viec === 'diem-danh' ? { ma: vao.ma } : {};
+    : viec === 'diem-danh' ? { ma: vao.ma }
+    : viec === 'quen-mat-khau' ? { identifier: vao.ten }
+    : viec === 'email' ? { email: vao.email, password: vao.matKhau }
+    : viec === 'xac-nhan-email' ? { token: vao.link } : {};
 
   const kq = await goiQuanTri(VIEC[viec], gui, phien);
-  if (!kq) return traLoi({ loi: 'Chưa kết nối được trang quản trị thử. Hãy kiểm tra cổng 3001 và Firebase giả lập.' }, 503);
+  if (!kq) return traLoi({ loi: process.env.NODE_ENV === 'development' ? 'Chưa kết nối được trang quản trị thử. Hãy kiểm tra cổng 3001 và Firebase giả lập.' : 'Khu thành viên đang bận. Bạn thử lại sau ít phút nhé.' }, 503);
   if (kq.status >= 400) {
-    if (kq.status === 401 && (viec === 'toi' || viec === 'doi-mat-khau' || viec.startsWith('quy') || viec === 'thong-bao' || viec === 'diem-danh' || viec.startsWith('dang-xuat'))) {
+    if (kq.status === 401 && (viec === 'toi' || viec === 'doi-mat-khau' || CAN_PHIEN.has(viec) || viec.startsWith('dang-xuat'))) {
       kho.delete(COOKIE);
       if (viec === 'toi') return traLoi({ nguoi: null });
     }
@@ -55,6 +61,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ vie
   if (viec === 'doi-mat-khau') return traLoi({ doiMatKhau: kq.duLieu.changeToken, nho: kq.duLieu.remember });
   if (viec.startsWith('quy')) return traLoi({ phieu: kq.duLieu.phieu });
   if (viec === 'diem-danh') return traLoi({ ketQua: kq.duLieu.ketQua });
+  if (viec === 'email') return traLoi({ daGui: kq.duLieu.pendingEmail });
   if (viec === 'thong-bao') return traLoi({ thongBao: Array.isArray(kq.duLieu.thongBao) ? kq.duLieu.thongBao : [] });
   if (viec === 'toi') return traLoi({ nguoi: kq.duLieu.user, baoCao: kq.duLieu.report });
   if (viec.startsWith('dang-xuat')) kho.delete(COOKIE);

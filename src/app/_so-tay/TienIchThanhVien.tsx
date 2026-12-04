@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Award, CalendarPlus, CircleCheck, Clock, FlaskConical, MapPin, QrCode, X } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 
-export type Nguoi = { mssv: string; name: string; group: string };
+export type Nguoi = { mssv: string; name: string; group: string; email?: string; pendingEmail?: string };
 export type HoatDong = { date: string; shift?: string; name: string; type: string; units?: number; points: number };
 
 export const soBuoi = (ds: HoatDong[]) => ds.reduce((t, h) => t + (h.units ?? 1), 0);
