@@ -18,8 +18,13 @@ const iconMang: Record<string, typeof Camera> = { 'Chụp ảnh': Camera, Conten
 const VienTay = ({ bo = 'rounded-2xl' }: { bo?: string }) => <span aria-hidden="true" className={`pointer-events-none absolute inset-0 border-[2.5px] border-[#1f45b5] [filter:url(#net-tay)] ${bo}`} />;
 
 export default async function TrangChu() {
-  const month = currentRankingMonth() < firstRankingMonth ? firstRankingMonth : currentRankingMonth();
-  const [{ rows }, baiNhatKy, diemDen] = await Promise.all([loadRanking(month), taiNhatKy(), taiDiemDen()]);
+  const thangNay = currentRankingMonth() < firstRankingMonth ? firstRankingMonth : currentRankingMonth();
+  const [bangThangNay, baiNhatKy, diemDen] = await Promise.all([loadRanking(thangNay), taiNhatKy(), taiDiemDen()]);
+  // Đầu tháng chưa ai có điểm thì hiện tháng trước, để Bảng vàng không trống
+  const thangTruoc = new Date(Date.UTC(Number(thangNay.slice(0, 4)), Number(thangNay.slice(5)) - 2, 1)).toISOString().slice(0, 7);
+  const dungThangTruoc = !bangThangNay.rows.length && thangTruoc >= firstRankingMonth;
+  const month = dungThangTruoc ? thangTruoc : thangNay;
+  const { rows } = dungThangTruoc ? await loadRanking(thangTruoc) : bangThangNay;
   const namNhatKy = baiNhatKy.map(b => Number(b.ngay.slice(-4)));
   const cacTo = teamStandings(rows);
   const diemToCao = cacTo[0]?.points || 1;
@@ -123,7 +128,7 @@ export default async function TrangChu() {
                       </div>
                     </div></HienDan>
                   ))}
-                  <p className={`col-span-2 self-center text-center text-lg leading-6 text-white/85 sm:col-span-1 ${tay}`}>{rows.length} bạn đã có điểm tháng này</p>
+                  <p className={`col-span-2 self-center text-center text-lg leading-6 text-white/85 sm:col-span-1 ${tay}`}>{rows.length ? `${rows.length} bạn đã có điểm tháng ${thang}` : `Tháng ${thang} chưa có ai được ghi điểm`}</p>
                 </div>
               </div>
               {cacTo.length > 0 && (
