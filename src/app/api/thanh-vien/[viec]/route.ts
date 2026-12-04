@@ -1,0 +1,59 @@
+import { cookies } from 'next/headers';
+import { goiQuanTri } from '@/lib/thanh-vien-thu';
+import { duocThu, traLoi } from '@/lib/thanh-vien-thu';
+
+const COOKIE = 'tntn_thanh_vien';
+const VIEC: Record<string, string> = {
+  'dang-nhap': 'login', toi: 'me', 'dat-mat-khau': 'password', 'doi-mat-khau': 'change', quy: 'fee', 'quy-chon': 'fee-choice', 'quy-size': 'fee-size', 'dang-xuat': 'logout', 'dang-xuat-het': 'logout-all',
+};
+
+export async function POST(request: Request, { params }: { params: Promise<{ viec: string }> }) {
+  const { viec } = await params;
+  // Phải có Origin của chính trang này, để web khác không gửi yêu cầu thay người dùng
+  if (!Object.hasOwn(VIEC, viec) || !duocThu(request) || !request.headers.has('origin')) return traLoi({ loi: 'Không tìm thấy.' }, 404);
+  if (!request.headers.get('content-type')?.startsWith('application/json')) return traLoi({ loi: 'Dữ liệu chưa hợp lệ.' }, 415);
+  const chu = await request.text();
+  if (chu.length > 4096) return traLoi({ loi: 'Dữ liệu quá lớn.' }, 413);
+  let vao: Record<string, unknown>;
+  try { vao = Object(JSON.parse(chu)); } catch { return traLoi({ loi: 'Dữ liệu chưa hợp lệ.' }, 400); }
+
+  const kho = await cookies();
+  const phien = kho.get(COOKIE)?.value;
+  if (viec === 'toi' && !phien) return traLoi({ nguoi: null });
+  if (viec.startsWith('quy') && !phien) return traLoi({ loi: 'Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.' }, 401);
+  // Chỉ chuyển đúng các ô cần thiết. Xem thông tin chỉ dựa vào phiên, không nhận mã sinh viên từ trình duyệt.
+  const gui = viec === 'dang-nhap' ? { identifier: vao.ten, password: vao.matKhau, remember: vao.nho === true }
+    : viec === 'doi-mat-khau' ? { password: vao.matKhau }
+    : viec === 'dat-mat-khau' ? { token: vao.link, password: vao.matKhau }
+    : viec === 'quy-chon' ? { ky: vao.ky, khoan: vao.khoan, mua: vao.mua }
+    : viec === 'quy-size' ? { ky: vao.ky, kieu: vao.kieu, size: vao.size } : {};
+
+  const kq = await goiQuanTri(VIEC[viec], gui, phien);
+  if (!kq) return traLoi({ loi: 'Chưa kết nối được trang quản trị thử. Hãy kiểm tra cổng 3001 và Firebase giả lập.' }, 503);
+  if (kq.status >= 400) {
+    if (kq.status === 401 && (viec === 'toi' || viec === 'doi-mat-khau' || viec.startsWith('quy') || viec.startsWith('dang-xuat'))) {
+      kho.delete(COOKIE);
+      if (viec === 'toi') return traLoi({ nguoi: null });
+    }
+    return traLoi({ loi: typeof kq.duLieu.error === 'string' ? kq.duLieu.error : 'Chưa xử lý được. Bạn thử lại nhé.', cho: kq.cho }, kq.status);
+  }
+  if (viec === 'dang-nhap') {
+    if (phien) await goiQuanTri('logout', {}, phien); // không để lại phiên cũ của trình duyệt này
+    if (!kq.duLieu.token) {
+      // Đang dùng mật khẩu tạm: chưa có phiên, chỉ được đặt mật khẩu mới
+      kho.delete(COOKIE);
+      return traLoi({ doiMatKhau: kq.duLieu.changeToken });
+    }
+    kho.set(COOKIE, String(kq.duLieu.token), {
+      httpOnly: true, sameSite: 'strict', path: '/', secure: process.env.NODE_ENV === 'production',
+      // Không chọn duy trì đăng nhập thì cookie mất khi đóng trình duyệt; máy chủ vẫn tự hết hạn phiên
+      ...(kq.duLieu.remember === true && { expires: new Date(Number(kq.duLieu.expiresAt)) }),
+    });
+    return traLoi({ ok: true });
+  }
+  if (viec === 'doi-mat-khau') return traLoi({ doiMatKhau: kq.duLieu.changeToken, nho: kq.duLieu.remember });
+  if (viec.startsWith('quy')) return traLoi({ phieu: kq.duLieu.phieu });
+  if (viec === 'toi') return traLoi({ nguoi: kq.duLieu.user, baoCao: kq.duLieu.report });
+  if (viec.startsWith('dang-xuat')) kho.delete(COOKIE);
+  return traLoi({ ok: true });
+}

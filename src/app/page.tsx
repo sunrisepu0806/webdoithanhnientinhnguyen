@@ -1,16 +1,16 @@
-import { ArrowUpRight, Award, BookUser, Camera, Crown, Mic, Music, Package, Palette, PenLine, Star, Wrench } from 'lucide-react';
+import { ArrowUpRight, Camera, Crown, Mic, Music, Package, Palette, PenLine, Star, Wrench } from 'lucide-react';
 import KhungSoTay, { MepSong, TieuDe, tay, td } from './_so-tay/KhungSoTay';
 import { SoiChi } from './_so-tay/TrangTri';
 import { AnhPhongTo, HienDan } from './_so-tay/ChuyenDong';
 import BanDo from './_so-tay/BanDo';
 import NhatKy from './_so-tay/NhatKy';
-import HoChieu from './_so-tay/HoChieu';
-import GiayChungNhan from './_so-tay/GiayChungNhan';
 import BanChapHanh from './_so-tay/BanChapHanh';
 import ChuongTab from './_so-tay/ChuongTab';
 import KeChuyen from './_so-tay/KeChuyen';
 import { DemSo, ThanhMoc } from './_so-tay/HieuUng';
 import { FANPAGE, cacBan, cauHoi } from './_trang-chu/noi-dung';
+import { taiNhatKy } from '@/lib/nhat-ky';
+import { taiDiemDen } from '@/lib/ban-do';
 import { currentRankingMonth, firstRankingMonth, loadRanking, teamStandings } from '@/lib/bang-xep-hang';
 
 const iconMang: Record<string, typeof Camera> = { 'Chụp ảnh': Camera, Content: PenLine, 'Kỹ thuật': Wrench, 'Thiết kế': Palette, 'Hậu cần': Package, 'MC & hoạt náo': Mic, 'Văn nghệ': Music };
@@ -19,7 +19,8 @@ const VienTay = ({ bo = 'rounded-2xl' }: { bo?: string }) => <span aria-hidden="
 
 export default async function TrangChu() {
   const month = currentRankingMonth() < firstRankingMonth ? firstRankingMonth : currentRankingMonth();
-  const { rows } = await loadRanking(month);
+  const [{ rows }, baiNhatKy, diemDen] = await Promise.all([loadRanking(month), taiNhatKy(), taiDiemDen()]);
+  const namNhatKy = baiNhatKy.map(b => Number(b.ngay.slice(-4)));
   const cacTo = teamStandings(rows);
   const diemToCao = cacTo[0]?.points || 1;
   const thang = Number(month.slice(5));
@@ -71,26 +72,8 @@ export default async function TrangChu() {
               <h1 className={`pt-1 text-4xl leading-[1.15] font-extrabold text-[#1f45b5] sm:text-5xl thap:pt-0 thap:text-4xl ${td}`}>Bản đồ tình nguyện</h1>
               <p className={`mt-1 text-lg text-balance text-slate-600 thap:mt-0 thap:text-base ${tay}`}>Đội Thanh Niên Tình Nguyện QNU · bấm vào từng ghim để xem tụi mình đã đi đâu, làm gì</p>
             </div>
-            <nav aria-label="Lối tắt tra cứu" className={`flex shrink-0 justify-center gap-2 sm:gap-3 ${td}`}>
-              <a href="#hochieu" className="inline-flex h-12 items-center gap-2 rounded-full bg-[#1f45b5] px-4 text-base font-bold whitespace-nowrap text-white transition-colors hover:bg-[#17368f] sm:px-5">
-                <BookUser aria-hidden="true" size={18} /> Mở hộ chiếu
-              </a>
-              <a href="#gcn" className="inline-flex h-12 items-center gap-2 rounded-full border-2 border-[#1f45b5] bg-white px-4 text-base font-bold whitespace-nowrap text-[#1f45b5] transition-colors hover:bg-[#f4f7fd] sm:px-5">
-                <Award aria-hidden="true" size={18} /> Tra cứu GCN
-              </a>
-            </nav>
           </div>
-          <BanDo chuTay={tay} chuDay={td} />
-          {/* Hộ chiếu nổi ở góc khi cuộn (chỉ màn hình đủ rộng để không che nội dung) */}
-          <a href="#hochieu" aria-label="Mở hộ chiếu tình nguyện" className={`group fixed bottom-6 left-3 z-40 hidden w-16 -rotate-6 transition-transform hover:rotate-0 xl:block ${td}`}>
-            <span className="block aspect-[3/4] rounded-lg bg-[#1f45b5] p-1.5 shadow-lg ring-2 ring-white">
-              <span className="flex h-full flex-col items-center justify-center gap-1 rounded-sm border border-white/40 text-center">
-                <img src="/logo-192.webp" alt="" className="size-7 rounded-full" />
-                <span className="text-[11px] leading-none font-extrabold text-white">Hộ chiếu</span>
-              </span>
-            </span>
-            <span aria-hidden="true" className="absolute -top-2 left-3 h-4 w-10 rotate-6 bg-[#dbe4f8]/90" />
-          </a>
+          <BanDo ds={diemDen} chuTay={tay} chuDay={td} />
         </div>
       </section>
 
@@ -115,8 +98,8 @@ export default async function TrangChu() {
       {/* NHẬT KÝ THIỆN NGUYỆN */}
       <section id="nhatky" className="scroll-mt-20 px-5 pt-2 pb-16 sm:px-8">
         <div className="mx-auto max-w-6xl 2xl:max-w-[1300px] min-[102rem]:max-w-[1440px]">
-          <TieuDe nho="52 bài từ fanpage, 2023 – 2026">Nhật ký thiện nguyện</TieuDe>
-          <HienDan tre={0.1} className="mt-8"><NhatKy chuDay={td} chuTay={tay} /></HienDan>
+          <TieuDe nho={`${baiNhatKy.length} bài từ fanpage, ${Math.min(...namNhatKy)} – ${Math.max(...namNhatKy)}`}>Nhật ký thiện nguyện</TieuDe>
+          <HienDan tre={0.1} className="mt-8"><NhatKy bai={baiNhatKy} chuDay={td} chuTay={tay} /></HienDan>
         </div>
       </section>
 
@@ -174,23 +157,8 @@ export default async function TrangChu() {
         <MepSong mau="#1f45b5" />
       </section>
 
-      {/* TRA CỨU: Hộ chiếu · Giấy chứng nhận */}
-      <section id="tracuu" className="scroll-mt-20 px-5 pt-10 pb-16 sm:px-8">
-        <div className="mx-auto max-w-6xl 2xl:max-w-[1300px] min-[102rem]:max-w-[1440px]">
-          <TieuDe nho="Hộ chiếu tình nguyện và giấy chứng nhận của bạn">Tra cứu</TieuDe>
-          <div className="mt-6">
-            <ChuongTab chuDay={td} tabs={[
-              { id: 'hochieu', ten: 'Hộ chiếu', noiDung: <HoChieu chuDay={td} chuTay={tay} /> },
-              { id: 'gcn', ten: 'Giấy chứng nhận', noiDung: <GiayChungNhan chuDay={td} chuTay={tay} /> },
-            ]} />
-          </div>
-        </div>
-      </section>
-
-      <SoiChi dao />
-
       {/* HỎI ĐÁP */}
-      <section className="px-5 pt-2 pb-16 sm:px-8">
+      <section className="px-5 pt-12 pb-16 sm:px-8">
         <div className="mx-auto max-w-3xl">
           <TieuDe>Hỏi nhanh đáp gọn</TieuDe>
           <div className="mt-8 space-y-3">

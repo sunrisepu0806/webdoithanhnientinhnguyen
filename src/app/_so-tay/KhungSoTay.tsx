@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Baloo_2, Pangolin } from 'next/font/google';
-import { Heart, Mail, MapPin } from 'lucide-react';
+import { Heart, LogIn, Mail, MapPin } from 'lucide-react';
 import { BoLocNetTay } from './NetVe';
 import { HienDan, KhungChuyenDong } from './ChuyenDong';
 import MenuChinh from './MenuChinh';
@@ -28,7 +28,10 @@ const giay: CSSProperties = {
   backgroundSize: '28px 28px',
 };
 
-export const menu = [['bando', 'Bản đồ'], ['vedoi', 'Về Đội'], ['nhatky', 'Nhật ký'], ['bangvang', 'Bảng vàng'], ['tracuu', 'Tra cứu']];
+export const menu = [['bando', 'Bản đồ'], ['vedoi', 'Về Đội'], ['nhatky', 'Nhật ký'], ['bangvang', 'Bảng vàng']];
+
+// Khu thành viên (đăng nhập) mới chạy thử trên máy với Firebase giả lập; web thật chưa mở nên chưa hiện nút
+export const CO_KHU_THANH_VIEN = process.env.NODE_ENV === 'development';
 
 export function MepSong({ len = false, mau = XANH }: { len?: boolean; mau?: string }) {
   return (
@@ -67,6 +70,9 @@ export default function KhungSoTay({ children, trangChu = false }: { children: R
               <MenuChinh muc={menu} trangChu={trangChu} chuDay={td} />
               <div className="flex shrink-0 items-center gap-2">
                 <NutHieuUng chuDay={td} />
+                {CO_KHU_THANH_VIEN && <a href="/dang-nhap" aria-label="Đăng nhập khu thành viên" className={`inline-flex size-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-white text-base font-bold whitespace-nowrap text-[#1f45b5] transition-colors hover:bg-[#dbe4f8] sm:h-10 sm:w-auto sm:px-4 ${td}`}>
+                  <LogIn aria-hidden="true" size={20} /><span className="hidden sm:inline">Đăng nhập</span>
+                </a>}
                 <MenuDiDong muc={mucMenu} chuDay={td} />
               </div>
             </div>

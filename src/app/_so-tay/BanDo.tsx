@@ -8,7 +8,7 @@ import { useBatHieuUng } from './CheDoHieuUng';
 import { ArrowUpRight, ImageOff, Newspaper, ZoomIn, ZoomOut } from 'lucide-react';
 import { AnhPhongTo } from './ChuyenDong';
 import { VienTemThu } from './TrangTri';
-import { diemDen } from './diem-den';
+import type { DiemDen } from './diem-den';
 import { KHUNG, chieu, huyen, lanCan } from './ban-do-binh-dinh';
 
 const NAVY = '#1f45b5';
@@ -104,7 +104,7 @@ function Ghim({ so, dangChon, noiBat, onChon, onXem, onThoi, ten, chuDay, hien, 
   );
 }
 
-export default function BanDo({ chuTay, chuDay }: { chuTay: string; chuDay: string }) {
+export default function BanDo({ ds: diemDen, chuTay, chuDay }: { ds: DiemDen[]; chuTay: string; chuDay: string }) {
   const bat = useBatHieuUng();
   const router = useRouter();
   const [chon, setChon] = useState(diemDen.length - 1);

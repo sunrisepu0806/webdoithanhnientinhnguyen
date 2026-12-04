@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BookUser, Map } from 'lucide-react';
+import { BookOpen, Map } from 'lucide-react';
 import KhungSoTay, { tay, td } from './_so-tay/KhungSoTay';
 
 export const metadata: Metadata = {
@@ -30,7 +30,7 @@ export default function KhongTimThay() {
             <p className={`mt-4 text-xl leading-8 text-balance text-slate-600 ${tay}`}>Có thể đường dẫn bị thiếu ký tự, hoặc trang không còn ở địa chỉ này.</p>
             <div className={`mt-7 flex flex-wrap justify-center gap-3 md:justify-start ${td}`}>
               <Link href="/#bando" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#1f45b5] px-6 text-lg font-bold text-white transition-colors hover:bg-[#17368f]"><Map aria-hidden="true" size={20} /> Về bản đồ</Link>
-              <Link href="/#hochieu" className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-[#1f45b5] bg-white px-6 text-lg font-bold text-[#1f45b5] transition-colors hover:bg-[#f4f7fd]"><BookUser aria-hidden="true" size={20} /> Mở hộ chiếu</Link>
+              <Link href="/#nhatky" className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-[#1f45b5] bg-white px-6 text-lg font-bold text-[#1f45b5] transition-colors hover:bg-[#f4f7fd]"><BookOpen aria-hidden="true" size={20} /> Xem nhật ký</Link>
             </div>
           </div>
         </div>

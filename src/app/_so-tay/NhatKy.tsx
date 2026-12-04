@@ -2,16 +2,16 @@
 
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, PlayCircle, Search } from 'lucide-react';
-import { nhatKy } from './nhat-ky';
+import type { BaiNhatKy } from './nhat-ky';
 import { tabTheoPhim } from './phim-tab';
 
 const boDau = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
 
 // Nhật ký dạng cuốn sổ: chọn năm bằng tab, mỗi bài là một dòng ngắn; sổ có chiều cao cố định,
 // cuộn bên trong để cả mục luôn gọn trong một màn hình.
-export default function NhatKy({ chuDay, chuTay }: { chuDay: string; chuTay: string }) {
-  const cacNam = useMemo(() => [...new Set(nhatKy.map(b => b.ngay.slice(-4)))], []);
-  const chuongTrinh = useMemo(() => [...new Set(nhatKy.map(b => b.chuongTrinh))], []);
+export default function NhatKy({ bai: nhatKy, chuDay, chuTay }: { bai: BaiNhatKy[]; chuDay: string; chuTay: string }) {
+  const cacNam = useMemo(() => [...new Set(nhatKy.map(b => b.ngay.slice(-4)))].sort().reverse(), [nhatKy]);
+  const chuongTrinh = useMemo(() => [...new Set(nhatKy.map(b => b.chuongTrinh))], [nhatKy]);
   const [nam, setNam] = useState(cacNam[0] ?? '');
   const [loc, setLoc] = useState('');
   const [tim, setTim] = useState('');

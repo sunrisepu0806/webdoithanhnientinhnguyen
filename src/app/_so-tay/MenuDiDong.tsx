@@ -18,7 +18,7 @@ export default function MenuDiDong({ muc, chuDay }: { muc: string[][]; chuDay: s
   return (
     <div className="xl:hidden">
       <button type="button" onClick={() => setMo(m => !m)} aria-expanded={mo} aria-controls="menu-so-tay" aria-label={mo ? 'Đóng menu' : 'Mở menu'}
-        className="grid size-11 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/25 transition hover:bg-white/20">
+        className="grid size-11 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/25 transition hover:bg-white/20 sm:size-10">
         {mo ? <X size={22} /> : <Menu size={22} />}
       </button>
       <AnimatePresence>

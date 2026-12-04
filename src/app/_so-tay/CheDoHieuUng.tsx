@@ -37,22 +37,19 @@ export function DongBoLopHieuUng() {
   return null;
 }
 
+// Nút tròn chỉ có biểu tượng, cùng cỡ với nút đăng nhập và nút menu. Bật thì nền xanh lá.
 export function NutHieuUng({ chuDay }: { chuDay: string }) {
   const bat = useBatHieuUng();
   return (
-    <button type="button" onClick={() => datHieuUng(!bat)} aria-pressed={bat} aria-label="Hiệu ứng" title={bat ? 'Tắt hiệu ứng chuyển động' : 'Bật hiệu ứng chuyển động'}
-      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2 py-2 sm:min-h-0 text-sm min-[360px]:px-3 sm:py-1.5 font-bold whitespace-nowrap ring-1 transition ${chuDay} ${bat ? 'bg-[#dff3e4] text-[#13703a] ring-white' : 'bg-white/10 text-white ring-white/40 hover:bg-white/20'}`}>
-      <Sparkles aria-hidden="true" size={16} className={`hidden min-[400px]:block ${bat ? 'hieu-ung:animate-[nhap-nhay_2.4s_ease-in-out_infinite]' : ''}`} />
-      <span className="hidden sm:inline">Hiệu ứng</span>
-      <span className={`relative inline-block h-4 w-7 rounded-full transition ${bat ? 'bg-[#16883f]' : 'bg-white/35'}`}>
-        <span className={`absolute top-0.5 size-3 rounded-full bg-white left-0.5 transition-transform ${bat ? 'translate-x-3' : ''}`} />
-      </span>
+    <button type="button" onClick={() => datHieuUng(!bat)} aria-pressed={bat} aria-label="Hiệu ứng chuyển động" title={bat ? 'Tắt hiệu ứng chuyển động' : 'Bật hiệu ứng chuyển động'}
+      className={`grid size-11 shrink-0 place-items-center rounded-full ring-1 transition sm:size-10 ${chuDay} ${bat ? 'bg-[#dff3e4] text-[#13703a] ring-white' : 'bg-white/10 text-white ring-white/25 hover:bg-white/20'}`}>
+      <Sparkles aria-hidden="true" size={20} className={bat ? 'fill-current hieu-ung:animate-[nhap-nhay_2.4s_ease-in-out_infinite]' : ''} />
     </button>
   );
 }
 
 // Link cũ có dấu gạch (#ho-chieu, #ban-do…) vẫn cuộn đúng mục mới (#hochieu, #bando…)
-const LINK_CU: Record<string, string> = { 'ban-do': 'bando', 'nhat-ky': 'nhatky', 've-chung-to': 'vechungto', 'ho-chieu': 'hochieu', 'bang-vang': 'bangvang' };
+const LINK_CU: Record<string, string> = { 'ban-do': 'bando', 'nhat-ky': 'nhatky', 've-chung-to': 'vechungto', 'bang-vang': 'bangvang' };
 
 export function DoiLinkCu() {
   useEffect(() => {

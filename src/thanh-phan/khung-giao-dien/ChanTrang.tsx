@@ -12,8 +12,7 @@ const quickLinks = [
 ];
 
 const joinLinks = [
-  { name: 'Hộ chiếu tình nguyện', href: '/#hochieu' },
-  { name: 'Tra cứu giấy chứng nhận', href: '/#gcn' },
+  { name: 'Nhắn fanpage để tham gia', href: 'https://www.facebook.com/DTNTNQNU/' },
 ];
 
 export default function ChanTrang() {

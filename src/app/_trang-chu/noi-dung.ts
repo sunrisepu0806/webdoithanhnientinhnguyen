@@ -7,8 +7,6 @@ export const mucLuc = [
   { id: 'bando', ten: 'Bản đồ' },
   { id: 'nhatky', ten: 'Nhật ký' },
   { id: 'vechungto', ten: 'Về chúng tớ' },
-  { id: 'hochieu', ten: 'Hộ chiếu' },
-  { id: 'gcn', ten: 'GCN' },
   { id: 'bangvang', ten: 'Bảng vàng' },
 ] as const;
 

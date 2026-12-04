@@ -10,16 +10,19 @@ import { KepGo, VienTemThu } from '../../_so-tay/TrangTri';
 import { FANPAGE } from '../../_trang-chu/noi-dung';
 import BanDoNho from '../../_so-tay/BanDoNho';
 import { chuyenDi } from '../../_so-tay/chuyen-di';
-import { diemDen } from '../../_so-tay/diem-den';
+import { diemDen as coSan } from '../../_so-tay/diem-den';
+import { taiDiemDen } from '@/lib/ban-do';
 
+// 11 điểm có sẵn dựng sẵn; điểm mới thêm ở trang quản trị được dựng khi có người mở và làm mới sau 5 phút
+export const revalidate = 300;
 export function generateStaticParams() {
-  return diemDen.map(d => ({ so: String(d.so) }));
+  return coSan.map(d => ({ so: String(d.so) }));
 }
 
-const tim = (so: string) => diemDen.find(d => String(d.so) === so);
+const tim = async (so: string) => (await taiDiemDen()).find(d => String(d.so) === so);
 
 export async function generateMetadata({ params }: { params: Promise<{ so: string }> }): Promise<Metadata> {
-  const d = tim((await params).so);
+  const d = await tim((await params).so);
   if (!d) return { title: 'Không tìm thấy trang | Đội Thanh Niên Tình Nguyện QNU' };
   return {
     title: `${d.ten} · Điểm đến #${d.so} | Đội Thanh Niên Tình Nguyện QNU`,
@@ -29,10 +32,12 @@ export async function generateMetadata({ params }: { params: Promise<{ so: strin
 }
 
 export default async function TrangDiemDen({ params }: { params: Promise<{ so: string }> }) {
-  const d = tim((await params).so);
-  if (!d) notFound();
-  const truoc = diemDen.find(x => x.so === d.so - 1);
-  const sau = diemDen.find(x => x.so === d.so + 1);
+  const [diemDen, { so }] = await Promise.all([taiDiemDen(), params]);
+  const i = diemDen.findIndex(x => String(x.so) === so);
+  if (i < 0) notFound();
+  const d = diemDen[i];
+  const truoc = diemDen[i - 1];
+  const sau = diemDen[i + 1];
   // Có nhiều ảnh: ảnh chính vào khung tròn, ảnh còn lại kẹp thành cụm. Chỉ có một ảnh: kẹp ảnh đó thật lớn, không lặp lại.
   const coCum = !!d.anh && !!d.anhThem?.length;
   const cumAnh = coCum ? d.anhThem!.map((src, i) => ({ src, alt: `${d.ten}, ảnh ${i + 2}` })) : d.anh ? [{ src: d.anh, alt: d.chuThichAnh ?? d.ten }] : [];
