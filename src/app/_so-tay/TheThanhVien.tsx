@@ -7,8 +7,13 @@ import type { CardMember } from '@/lib/member-card';
 // Đăng kí làm thẻ thành viên. Thông tin in trên thẻ lấy từ hồ sơ ở trang quản trị; thành viên chọn ảnh,
 // căn ảnh, ghi chú chỗ sai rồi gửi. BCH duyệt và in thẻ.
 type ThongTin = Omit<CardMember, 'portrait' | 'notice' | 'zoom' | 'x' | 'y'>;
-type DangKy = { trangThai: 'cho' | 'duyet' | 'tra-lai'; ghiChu: string; phanHoi: string; zoom: number; x: number; y: number; anhMoi: boolean };
-type DuLieu = { the: ThongTin; dangKy: DangKy | null; anh: string | null; dot?: { ten: string; mo: boolean; chot: boolean } };
+type DangKy = { trangThai: 'cho' | 'duyet' | 'tra-lai'; ghiChu: string; phanHoi: string; zoom: number; x: number; y: number; anhMoi: boolean; ky?: number };
+// batBuoc: có dây trong kỳ nên bắt buộc làm thẻ mới (tặng kèm dây); duocGui: được gửi, sửa đăng kí lúc này
+type Dot = { so?: number; ten: string; mo: boolean; chot: boolean; batBuoc?: boolean; duocGui?: boolean };
+type DuLieu = { the: ThongTin; dangKy: DangKy | null; anh: string | null; dot?: Dot };
+const duocGui = (d?: Dot) => !!(d?.duocGui ?? d?.mo);
+/** Có dây trong kỳ mà chưa gửi đăng kí thẻ của kỳ này (thẻ kỳ trước không tính). */
+const canGuiMoi = (d: DuLieu) => !!d.dot?.batBuoc && (!d.dangKy || d.dangKy.ky !== d.dot.so);
 
 const ANH_TOI_DA = 200_000;
 const oNhap = 'w-full rounded-xl border-2 border-[#4a63a8] bg-white px-4 py-3 text-base text-slate-800 outline-none focus:border-[#1f45b5] focus:ring-4 focus:ring-[#4a6fd1]/50';
@@ -76,7 +81,7 @@ export default function TheThanhVien({ kieu, hetPhien }: { kieu: string; hetPhie
     setAnhMoi(null);
     setCan({ zoom: d.dangKy?.zoom ?? 1, x: d.dangKy?.x ?? 0, y: d.dangKy?.y ?? 0 });
     setGhiChu(d.dangKy?.ghiChu ?? '');
-    setSua(!!d.dot?.mo && (!d.dangKy || d.dangKy.trangThai === 'tra-lai'));
+    setSua(duocGui(d.dot) && (!d.dangKy || d.dangKy.trangThai === 'tra-lai' || canGuiMoi(d)));
   }
 
   const nhanKetQua = (kq: Awaited<ReturnType<typeof goi>>) => {
@@ -133,7 +138,8 @@ export default function TheThanhVien({ kieu, hetPhien }: { kieu: string; hetPhie
   );
 
   const dk = duLieu.dangKy;
-  const dangMo = !!duLieu.dot?.mo;
+  const dangMo = duocGui(duLieu.dot);
+  const batBuoc = dangMo && canGuiMoi(duLieu);
   const thanhKeo = (nhanTen: string, khoa: 'zoom' | 'x' | 'y', min: number, max: number) => (
     <label className="block text-base font-semibold text-[#1f45b5]">{nhanTen}
       <input type="range" min={min} max={max} step={0.01} value={can[khoa]} onChange={e => setCan(c => ({ ...c, [khoa]: Number(e.target.value) }))} className="mt-1 block w-full accent-[#1f45b5]" />
@@ -142,7 +148,9 @@ export default function TheThanhVien({ kieu, hetPhien }: { kieu: string; hetPhie
 
   return (
     <div className="mt-2">
-      {dk && <TrangThai dk={dk} />}
+      {batBuoc ? <p className="mt-4 flex items-start gap-2 rounded-xl bg-[#fff4d6] px-4 py-3 text-base font-bold leading-6 text-[#5c3800]">
+        <CircleAlert aria-hidden="true" size={20} className="mt-0.5 shrink-0" /> Bạn có dây trong {duLieu.dot?.ten || 'kỳ này'} nên được tặng thẻ mới và bắt buộc làm thẻ. Bạn gửi ảnh, căn ảnh rồi bấm gửi đăng kí nhé.
+      </p> : dk && <TrangThai dk={dk} />}
       {xong && <p role="status" className="mt-3 text-base font-semibold text-[#13703a]">{xong}</p>}
       <div className="mt-5 grid items-start gap-6 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
         <figure>
@@ -179,8 +187,8 @@ export default function TheThanhVien({ kieu, hetPhien }: { kieu: string; hetPhie
             </label>
             {loi && <p role="alert" className="text-base font-semibold text-[#b42318]">{loi}</p>}
             <div className="flex flex-wrap gap-x-5 gap-y-2">
-              <button type="button" onClick={() => void gui()} className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#1f45b5] px-6 text-lg font-bold text-white hover:bg-[#17368f] disabled:bg-[#4a63a8]">{dangGui ? 'Đang gửi…' : dk ? 'Gửi lại đăng kí' : 'Đăng kí làm thẻ'}</button>
-              {dk && <button type="button" onClick={() => nhan(duLieu)} className="min-h-12 text-base font-semibold text-[#1f45b5] underline-offset-4 hover:underline">Hủy</button>}
+              <button type="button" onClick={() => void gui()} className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#1f45b5] px-6 text-lg font-bold text-white hover:bg-[#17368f] disabled:bg-[#4a63a8]">{dangGui ? 'Đang gửi…' : dk && !batBuoc ? 'Gửi lại đăng kí' : 'Đăng kí làm thẻ'}</button>
+              {dk && !batBuoc && <button type="button" onClick={() => nhan(duLieu)} className="min-h-12 text-base font-semibold text-[#1f45b5] underline-offset-4 hover:underline">Hủy</button>}
             </div>
           </fieldset>
         )}

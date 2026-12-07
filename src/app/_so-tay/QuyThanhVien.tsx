@@ -86,6 +86,7 @@ export default function QuyThanhVien({ kieu }: { kieu: string }) {
             <TrangThai p={p} />
           </div>
           <p className="mt-1 text-base text-slate-700">{p.loai === 'moi' ? 'Thành viên mới: bắt buộc đóng áo, dây và quỹ.' : 'Thành viên cũ: bắt buộc đóng quỹ, áo và dây chỉ mua nếu muốn.'}</p>
+          {i === 0 && p.ky.trangThai !== 'dong' && p.khoan.some(k => k.khoan === 'day') && <p className="mt-2 rounded-xl bg-[#fff4d6] px-4 py-3 text-base font-semibold leading-6 text-[#5c3800]">Có dây thì được tặng thẻ thành viên mới và bắt buộc làm thẻ. Bạn vào mục Thẻ để gửi ảnh nhé.</p>}
           {p.ky.trangThai === 'nhap' && <p className="mt-2 rounded-xl bg-[#f4f7fd] px-4 py-3 text-base leading-6 text-slate-800">Đội đang nhận đăng ký áo, dây để đặt xưởng. Bạn đăng ký trước, khi thủ quỹ mở thu mới nộp tiền.</p>}
           <dl className="mt-4 max-w-md space-y-2 text-base leading-6">
             {p.khoan.map(k => <div key={k.khoan} className="flex justify-between gap-4"><dt className="text-slate-700">{TEN[k.khoan]}</dt><dd className="font-semibold text-slate-800 tabular-nums">{gia(k.soTien)}</dd></div>)}
