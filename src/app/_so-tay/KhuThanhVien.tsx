@@ -7,6 +7,7 @@ import SoHoChieu from './SoHoChieu';
 import QuyThanhVien from './QuyThanhVien';
 import ThongBaoThanhVien from './ThongBaoThanhVien';
 import QuetQrDiemDanh from './QuetQrDiemDanh';
+import AnhThanhVien, { useAnhCuaToi } from './AnhThanhVien';
 import EmailThanhVien from './EmailThanhVien';
 import { CotMoc, LichMau, MaDiemDanh, MucTieu, ngay, soBuoi, soDiem, taiExcel, taoLichMau, xoaMucTieu, type HoatDong, type Nguoi, type TraLoi } from './TienIchThanhVien';
 
@@ -108,6 +109,7 @@ export default function KhuThanhVien({ chuDay, chuTay, nguoi, baoCao: baoCaoThat
   chuDay: string; chuTay: string; nguoi: Nguoi; baoCao: BaoCao; dangGui: boolean; thongBao: ReactNode; tieuDe: Ref<HTMLHeadingElement>;
   taiLai: () => void; doiMatKhau: () => void; dangXuat: (viec: 'dang-xuat' | 'dang-xuat-het') => void;
 }) {
+  const anh = useAnhCuaToi();
   const [muc, setMuc] = useState<Muc>('tong-quan');
   const [tim, setTim] = useState('');
   const [thang, setThang] = useState('');
@@ -164,8 +166,13 @@ export default function KhuThanhVien({ chuDay, chuTay, nguoi, baoCao: baoCaoThat
     <div className={`mx-auto grid max-w-6xl items-start gap-5 lg:gap-6 ${rong ? '' : 'lg:grid-cols-[19rem_minmax(0,1fr)]'}`}>
       <div className={`grid min-w-0 gap-4 ${rong ? '' : 'lg:sticky lg:top-6'}`}>
         <section aria-labelledby="tieu-de-dang-nhap" className="rounded-3xl bg-[#1f45b5] p-5 text-white sm:p-6">
-          <h1 ref={tieuDe} id="tieu-de-dang-nhap" tabIndex={-1} className={`text-2xl leading-tight font-extrabold break-words outline-none sm:text-3xl ${chuDay}`}>Chào {nguoi.name || nguoi.mssv}!</h1>
-          <p className="mt-1 text-base leading-6 text-sky-100">{nguoi.mssv}{nguoi.group && ` · Tổ ${nguoi.group}`}</p>
+          <div className="flex items-center gap-4">
+            <AnhThanhVien anh={anh} ten={nguoi.name || nguoi.mssv} className="size-16 shrink-0 rounded-full border-[3px] border-white bg-white sm:size-20" />
+            <div className="min-w-0">
+              <h1 ref={tieuDe} id="tieu-de-dang-nhap" tabIndex={-1} className={`text-2xl leading-tight font-extrabold break-words outline-none sm:text-3xl ${chuDay}`}>Chào {nguoi.name || nguoi.mssv}!</h1>
+              <p className="mt-1 text-base leading-6 text-sky-100">{nguoi.mssv}{nguoi.group && ` · Tổ ${nguoi.group}`}</p>
+            </div>
+          </div>
           {baoCao && (
             <dl className="mt-4 grid grid-cols-2 gap-3">
               {[['Tổng điểm', baoCao.totalPoints], ['Số buổi', baoCao.totalSessions]].map(([nhan, so]) => (
@@ -239,6 +246,7 @@ export default function KhuThanhVien({ chuDay, chuTay, nguoi, baoCao: baoCaoThat
             <SoHoChieu key={xemMau ? 'mau' : 'that'} ds={tatCa.map(h => ({ ...h, shift: h.shift ?? '', units: h.units ?? 1 }))} chuDay={chuDay} chuTay={chuTay} thongTin={
               <div>
                 <p className={`text-base font-bold text-[#4a63a8] ${chuDay}`}>{xemMau ? 'Hộ chiếu với con dấu mẫu' : 'Hộ chiếu tình nguyện'}</p>
+                <AnhThanhVien anh={anh} ten={nguoi.name || nguoi.mssv} className="mt-4 aspect-[3/4] w-24 rounded-xl border-2 border-[#c9d6f5] bg-white" />
                 <p className={`mt-6 text-3xl leading-tight font-extrabold break-words text-[#1f45b5] ${chuDay}`}>{nguoi.name || nguoi.mssv}</p>
                 <dl className="mt-6 grid gap-4 text-base">
                   {[['Số hộ chiếu', nguoi.mssv], ['Tổ', nguoi.group || 'Chưa có'], ['Đã tham gia', `${baoCao!.totalSessions} buổi`]].map(([nhan, so]) => (
