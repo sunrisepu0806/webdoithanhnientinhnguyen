@@ -68,10 +68,11 @@ function loadCardFont() {
     document.fonts.add(face);
   })());
 }
-export async function drawCard(canvas: HTMLCanvasElement, m: CardMember) {
+/** inBan: bản in 1540 × 2280 px (77 × 114 mm), không có dấu xem trước. */
+export async function drawCard(canvas: HTMLCanvasElement, m: CardMember, { inBan = false } = {}) {
   await loadCardFont();
-  canvas.width = 770;
-  canvas.height = 1140;
+  canvas.width = inBan ? 1540 : 770;
+  canvas.height = inBan ? 2280 : 1140;
   const c = canvas.getContext("2d")!;
   const scale = canvas.width / 455,
     cardHeight = canvas.height / scale;
@@ -149,10 +150,11 @@ export async function drawCard(canvas: HTMLCanvasElement, m: CardMember) {
   c.fillRect(79, 137, 297, 297);
   const p = m.portrait ? await img(m.portrait).catch(() => null) : null;
   if (p) {
-    const scale = Math.max(297 / p.width, 297 / p.height);
+    const scale = Math.max(297 / p.width, 297 / p.height) * (m.zoom || 1);
     const w = p.width * scale,
       h = p.height * scale;
-    c.drawImage(p, 79 + (297 - w) / 2, 137 + (297 - h) / 2, w, h);
+    // x, y = -1 đưa mép trái/trên của ảnh vào khung, 1 đưa mép phải/dưới vào khung
+    c.drawImage(p, 79 + (297 - w) / 2 + ((w - 297) / 2) * (m.x || 0), 137 + (297 - h) / 2 + ((h - 297) / 2) * (m.y || 0), w, h);
   } else {
     c.fillStyle = "#c1d2e5";
     c.beginPath();
@@ -162,7 +164,7 @@ export async function drawCard(canvas: HTMLCanvasElement, m: CardMember) {
     c.ellipse(227.5, 371, 92, 67, 0, 0, Math.PI * 2);
     c.fill();
   }
-  {
+  if (!inBan) {
     const logo = await img("/member-card/seal.png");
     c.save();
     c.beginPath();
