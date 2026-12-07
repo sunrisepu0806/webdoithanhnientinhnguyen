@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, type FormEvent, type ReactNode, type Ref } from 'react';
-import { BookOpen, CalendarClock, CalendarDays, ChevronRight, CircleUserRound, Copy, FileSpreadsheet, KeyRound, LayoutDashboard, LogOut, MessageCircle, RefreshCw, Search, Wallet } from 'lucide-react';
+import { BookOpen, CalendarClock, CalendarDays, ChevronRight, CircleUserRound, Copy, FileSpreadsheet, IdCard, KeyRound, LayoutDashboard, LogOut, MessageCircle, RefreshCw, Search, Wallet } from 'lucide-react';
 import { FANPAGE } from '../_trang-chu/noi-dung';
 import SoHoChieu from './SoHoChieu';
 import QuyThanhVien from './QuyThanhVien';
@@ -9,6 +9,7 @@ import ThongBaoThanhVien from './ThongBaoThanhVien';
 import QuetQrDiemDanh from './QuetQrDiemDanh';
 import AnhThanhVien, { useAnhCuaToi } from './AnhThanhVien';
 import EmailThanhVien from './EmailThanhVien';
+import TheThanhVien from './TheThanhVien';
 import { CotMoc, LichMau, MaDiemDanh, MucTieu, ngay, soBuoi, soDiem, taiExcel, taoLichMau, xoaMucTieu, type HoatDong, type Nguoi, type TraLoi } from './TienIchThanhVien';
 
 export type { Nguoi };
@@ -17,7 +18,7 @@ type Muc = (typeof MUC)[number][0];
 
 const MUC = [
   ['tong-quan', 'Tổng quan', LayoutDashboard], ['hoat-dong', 'Hoạt động', CalendarDays], ['lich', 'Lịch', CalendarClock],
-  ['ho-chieu', 'Hộ chiếu', BookOpen], ['quy', 'Quỹ', Wallet], ['tai-khoan', 'Tài khoản', CircleUserRound],
+  ['ho-chieu', 'Hộ chiếu', BookOpen], ['quy', 'Quỹ', Wallet], ['the', 'Thẻ', IdCard], ['tai-khoan', 'Tài khoản', CircleUserRound],
 ] as const;
 // Lịch còn là bản mẫu, chỉ hiện khi chạy thử trên máy. Quỹ trên web thật chỉ thu tay qua tổ trưởng.
 const BAN_THU = process.env.NODE_ENV === 'development';
@@ -183,7 +184,7 @@ export default function KhuThanhVien({ chuDay, chuTay, nguoi, baoCao: baoCaoThat
           <MaDiemDanh nguoi={nguoi} chuDay={chuDay} />
           <QuetQrDiemDanh chuDay={chuDay} xongThi={taiLai} hetPhien={taiLai} />
         </section>
-        <nav aria-label="Khu thành viên" className={`grid gap-1 rounded-2xl border-2 border-[#c9d6f5] bg-white p-1.5 ${BAN_THU ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'} ${rong ? (BAN_THU ? 'lg:grid-cols-6' : 'lg:grid-cols-4') : 'lg:grid-cols-1'}`}>
+        <nav aria-label="Khu thành viên" className={`grid gap-1 rounded-2xl border-2 border-[#c9d6f5] bg-white p-1.5 ${BAN_THU ? 'grid-cols-4' : 'grid-cols-3'} ${rong ? (BAN_THU ? 'lg:grid-cols-7' : 'lg:grid-cols-6') : 'lg:grid-cols-1'}`}>
           {MUC_HIEN.map(([id, ten, Hinh]) => (
             <button key={id} type="button" aria-current={muc === id ? 'page' : undefined} onClick={() => setMuc(id)}
               className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-base font-bold transition-colors lg:min-h-12 lg:flex-row lg:gap-2.5 lg:px-3 ${rong ? '' : 'lg:justify-start lg:text-lg'} ${muc === id ? 'bg-[#dbe4f8] text-[#17368f]' : 'text-[#1f45b5] hover:bg-[#f4f7fd]'}`}>
@@ -260,6 +261,8 @@ export default function KhuThanhVien({ chuDay, chuTay, nguoi, baoCao: baoCaoThat
         ))}
 
         {muc === 'quy' && <QuyThanhVien kieu={h3} />}
+
+        {muc === 'the' && <TheThanhVien kieu={h3} hetPhien={taiLai} />}
 
         {muc === 'hoat-dong' && (
           <>

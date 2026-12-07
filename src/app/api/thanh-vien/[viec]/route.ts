@@ -5,10 +5,10 @@ import { duocThu, traLoi } from '@/lib/thanh-vien-thu';
 const COOKIE = 'tntn_thanh_vien';
 const VIEC: Record<string, string> = {
   'dang-nhap': 'login', toi: 'me', 'dat-mat-khau': 'password', 'doi-mat-khau': 'change', quy: 'fee', 'quy-chon': 'fee-choice', 'quy-size': 'fee-size', 'dang-xuat': 'logout', 'dang-xuat-het': 'logout-all', 'thong-bao': 'notices', 'diem-danh': 'self-checkin',
-  'quen-mat-khau': 'forgot', email: 'email', 'xac-nhan-email': 'confirm-email', anh: 'photo',
+  'quen-mat-khau': 'forgot', email: 'email', 'xac-nhan-email': 'confirm-email', anh: 'photo', the: 'card', 'dang-ky-the': 'card-register',
 };
 // Các việc cần đang đăng nhập
-const CAN_PHIEN = new Set(['quy', 'quy-chon', 'quy-size', 'thong-bao', 'diem-danh', 'email', 'anh']);
+const CAN_PHIEN = new Set(['quy', 'quy-chon', 'quy-size', 'thong-bao', 'diem-danh', 'email', 'anh', 'the', 'dang-ky-the']);
 
 export async function POST(request: Request, { params }: { params: Promise<{ viec: string }> }) {
   const { viec } = await params;
@@ -16,7 +16,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ vie
   if (!Object.hasOwn(VIEC, viec) || !duocThu(request) || !request.headers.has('origin')) return traLoi({ loi: 'Không tìm thấy.' }, 404);
   if (!request.headers.get('content-type')?.startsWith('application/json')) return traLoi({ loi: 'Dữ liệu chưa hợp lệ.' }, 415);
   const chu = await request.text();
-  if (chu.length > 4096) return traLoi({ loi: 'Dữ liệu quá lớn.' }, 413);
+  // Đăng kí thẻ có thể kèm một ảnh nhỏ (tối đa 200 KB)
+  if (chu.length > (viec === 'dang-ky-the' ? 300_000 : 4096)) return traLoi({ loi: 'Dữ liệu quá lớn.' }, 413);
   let vao: Record<string, unknown>;
   try { vao = Object(JSON.parse(chu)); } catch { return traLoi({ loi: 'Dữ liệu chưa hợp lệ.' }, 400); }
 
@@ -33,6 +34,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ vie
     : viec === 'diem-danh' ? { ma: vao.ma }
     : viec === 'quen-mat-khau' ? { identifier: vao.ten }
     : viec === 'email' ? { email: vao.email, password: vao.matKhau }
+    : viec === 'dang-ky-the' ? { anh: vao.anh, zoom: vao.zoom, x: vao.x, y: vao.y, ghiChu: vao.ghiChu }
     : viec === 'xac-nhan-email' ? { token: vao.link } : {};
 
   const kq = await goiQuanTri(VIEC[viec], gui, phien);
@@ -65,6 +67,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ vie
   if (viec === 'anh') {
     const anh = typeof kq.duLieu.anh === 'string' ? kq.duLieu.anh : null;
     return traLoi({ anh: anh && `data:${kq.duLieu.loai === 'image/jpeg' ? 'image/jpeg' : 'image/webp'};base64,${anh}` });
+  }
+  if (viec === 'the' || viec === 'dang-ky-the') {
+    const a = kq.duLieu.anh as { anh?: unknown; loai?: unknown } | null;
+    const anh = typeof a?.anh === 'string' ? `data:${a.loai === 'image/jpeg' ? 'image/jpeg' : 'image/webp'};base64,${a.anh}` : null;
+    return traLoi({ the: kq.duLieu.the, dangKy: kq.duLieu.dangKy, anh });
   }
   if (viec === 'thong-bao') return traLoi({ thongBao: Array.isArray(kq.duLieu.thongBao) ? kq.duLieu.thongBao : [] });
   if (viec === 'toi') return traLoi({ nguoi: kq.duLieu.user, baoCao: kq.duLieu.report });
