@@ -71,7 +71,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ vie
   if (viec === 'the' || viec === 'dang-ky-the') {
     const a = kq.duLieu.anh as { anh?: unknown; loai?: unknown } | null;
     const anh = typeof a?.anh === 'string' ? `data:${a.loai === 'image/jpeg' ? 'image/jpeg' : 'image/webp'};base64,${a.anh}` : null;
-    return traLoi({ the: kq.duLieu.the, dangKy: kq.duLieu.dangKy, anh });
+    return traLoi({ the: kq.duLieu.the, dangKy: kq.duLieu.dangKy, anh, dot: kq.duLieu.dot });
   }
   if (viec === 'thong-bao') return traLoi({ thongBao: Array.isArray(kq.duLieu.thongBao) ? kq.duLieu.thongBao : [] });
   if (viec === 'toi') return traLoi({ nguoi: kq.duLieu.user, baoCao: kq.duLieu.report });

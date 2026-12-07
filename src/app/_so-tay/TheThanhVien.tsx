@@ -8,7 +8,7 @@ import type { CardMember } from '@/lib/member-card';
 // căn ảnh, ghi chú chỗ sai rồi gửi. BCH duyệt và in thẻ.
 type ThongTin = Omit<CardMember, 'portrait' | 'notice' | 'zoom' | 'x' | 'y'>;
 type DangKy = { trangThai: 'cho' | 'duyet' | 'tra-lai'; ghiChu: string; phanHoi: string; zoom: number; x: number; y: number; anhMoi: boolean };
-type DuLieu = { the: ThongTin; dangKy: DangKy | null; anh: string | null };
+type DuLieu = { the: ThongTin; dangKy: DangKy | null; anh: string | null; dot?: { ten: string; mo: boolean; chot: boolean } };
 
 const ANH_TOI_DA = 200_000;
 const oNhap = 'w-full rounded-xl border-2 border-[#4a63a8] bg-white px-4 py-3 text-base text-slate-800 outline-none focus:border-[#1f45b5] focus:ring-4 focus:ring-[#4a6fd1]/50';
@@ -76,7 +76,7 @@ export default function TheThanhVien({ kieu, hetPhien }: { kieu: string; hetPhie
     setAnhMoi(null);
     setCan({ zoom: d.dangKy?.zoom ?? 1, x: d.dangKy?.x ?? 0, y: d.dangKy?.y ?? 0 });
     setGhiChu(d.dangKy?.ghiChu ?? '');
-    setSua(!d.dangKy || d.dangKy.trangThai === 'tra-lai');
+    setSua(!!d.dot?.mo && (!d.dangKy || d.dangKy.trangThai === 'tra-lai'));
   }
 
   const nhanKetQua = (kq: Awaited<ReturnType<typeof goi>>) => {
@@ -133,6 +133,7 @@ export default function TheThanhVien({ kieu, hetPhien }: { kieu: string; hetPhie
   );
 
   const dk = duLieu.dangKy;
+  const dangMo = !!duLieu.dot?.mo;
   const thanhKeo = (nhanTen: string, khoa: 'zoom' | 'x' | 'y', min: number, max: number) => (
     <label className="block text-base font-semibold text-[#1f45b5]">{nhanTen}
       <input type="range" min={min} max={max} step={0.01} value={can[khoa]} onChange={e => setCan(c => ({ ...c, [khoa]: Number(e.target.value) }))} className="mt-1 block w-full accent-[#1f45b5]" />
@@ -151,9 +152,13 @@ export default function TheThanhVien({ kieu, hetPhien }: { kieu: string; hetPhie
 
         {!sua ? (
           <div>
-            <h3 className={kieu}>Thẻ của bạn</h3>
-            <p className="mt-2 text-base leading-7 text-slate-700">Muốn đổi ảnh hoặc báo thông tin sai, bạn bấm Sửa đăng kí. Gửi lại thì BCH sẽ duyệt lại.</p>
-            <button type="button" onClick={() => { setSua(true); setXong(''); }} className="mt-3 inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#1f45b5] px-5 text-lg font-bold text-[#1f45b5] hover:bg-[#f4f7fd]">Sửa đăng kí</button>
+            <h3 className={kieu}>{dk ? 'Thẻ của bạn' : 'Đăng kí làm thẻ thành viên'}</h3>
+            {dangMo ? <>
+              <p className="mt-2 text-base leading-7 text-slate-700">Muốn đổi ảnh hoặc báo thông tin sai, bạn bấm Sửa đăng kí. Gửi lại thì BCH sẽ duyệt lại.</p>
+              <button type="button" onClick={() => { setSua(true); setXong(''); }} className="mt-3 inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#1f45b5] px-5 text-lg font-bold text-[#1f45b5] hover:bg-[#f4f7fd]">Sửa đăng kí</button>
+            </> : <p className="mt-3 rounded-xl bg-[#f4f7fd] px-4 py-3 text-base leading-7 text-[#17368f]">
+              {duLieu.dot?.chot ? 'BCH đã chốt danh sách thẻ đợt này, nên chưa gửi hay sửa đăng kí được.' : 'Chưa mở đăng kí làm thẻ.'} Khi BCH mở đợt làm thẻ, bạn quay lại mục này để đăng kí nhé.
+            </p>}
           </div>
         ) : (
           <fieldset disabled={dangGui} className="grid gap-4">
