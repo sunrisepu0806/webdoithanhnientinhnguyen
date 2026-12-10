@@ -6,6 +6,7 @@ const COOKIE = 'tntn_thanh_vien';
 const VIEC: Record<string, string> = {
   'dang-nhap': 'login', toi: 'me', 'dat-mat-khau': 'password', 'doi-mat-khau': 'change', quy: 'fee', 'quy-chon': 'fee-choice', 'quy-size': 'fee-size', 'dang-xuat': 'logout', 'dang-xuat-het': 'logout-all', 'thong-bao': 'notices', 'diem-danh': 'self-checkin',
   'quen-mat-khau': 'forgot', email: 'email', 'xac-nhan-email': 'confirm-email', anh: 'photo', the: 'card', 'dang-ky-the': 'card-register',
+  tuyen: 'recruit-info', 'tra-cuu-tuyen': 'recruit-lookup', 'xac-nhan-tuyen': 'recruit-confirm',
 };
 // Các việc cần đang đăng nhập
 const CAN_PHIEN = new Set(['quy', 'quy-chon', 'quy-size', 'thong-bao', 'diem-danh', 'email', 'anh', 'the', 'dang-ky-the']);
@@ -35,6 +36,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ vie
     : viec === 'quen-mat-khau' ? { identifier: vao.ten }
     : viec === 'email' ? { email: vao.email, password: vao.matKhau }
     : viec === 'dang-ky-the' ? { anh: vao.anh, zoom: vao.zoom, x: vao.x, y: vao.y, ghiChu: vao.ghiChu }
+    : viec === 'tra-cuu-tuyen' || viec === 'xac-nhan-tuyen' ? { mssv: vao.mssv, ma: vao.ma }
     : viec === 'xac-nhan-email' ? { token: vao.link } : {};
 
   const kq = await goiQuanTri(VIEC[viec], gui, phien);
@@ -73,6 +75,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ vie
     const anh = typeof a?.anh === 'string' ? `data:${a.loai === 'image/jpeg' ? 'image/jpeg' : 'image/webp'};base64,${a.anh}` : null;
     return traLoi({ the: kq.duLieu.the, dangKy: kq.duLieu.dangKy, anh, dot: kq.duLieu.dot });
   }
+  if (viec === 'tuyen') return traLoi({ dot: kq.duLieu.dot ?? null });
+  if (viec === 'tra-cuu-tuyen' || viec === 'xac-nhan-tuyen') return traLoi({ ketQua: kq.duLieu.ketQua });
   if (viec === 'thong-bao') return traLoi({ thongBao: Array.isArray(kq.duLieu.thongBao) ? kq.duLieu.thongBao : [] });
   if (viec === 'toi') return traLoi({ nguoi: kq.duLieu.user, baoCao: kq.duLieu.report });
   if (viec.startsWith('dang-xuat')) kho.delete(COOKIE);
