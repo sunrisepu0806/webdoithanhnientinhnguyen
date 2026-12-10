@@ -146,8 +146,23 @@ export default function DangNhap({ chuDay, chuTay }: { chuDay: string; chuTay: s
         else setThongBao(kq.nguoi ? 'Đã xác nhận email. Từ giờ, quên mật khẩu thì link đặt lại gửi về email này.' : 'Đã xác nhận email. Bạn đăng nhập nhé.');
       }
     });
-    window.addEventListener('hashchange', docLink);
-    return () => { bo = true; clearTimeout(hen); window.removeEventListener('hashchange', docLink); };
+    // Trang đang mở mà bấm link vào đúng tab này (chỉ đổi phần sau dấu #)
+    async function doiHash() {
+      if (docLink()) return;
+      const xacNhan = /^#xac-nhan-email=([\w-]+)$/.exec(location.hash)?.[1];
+      if (!xacNhan) return;
+      history.replaceState(history.state, '', location.pathname);
+      const bao = await goi('xac-nhan-email', { link: xacNhan });
+      if (bo) return;
+      const kq = await goi('toi');
+      if (bo || link.current) return;
+      if (kq.nguoi) { setNguoi(kq.nguoi); setBaoCao(kq.baoCao ?? null); setBuoc('xong'); }
+      if (bao.loi) setLoi(bao.loi);
+      else setThongBao(kq.nguoi ? 'Đã xác nhận email. Từ giờ, quên mật khẩu thì link đặt lại gửi về email này.' : 'Đã xác nhận email. Bạn đăng nhập nhé.');
+    }
+    const nghe = () => void doiHash();
+    window.addEventListener('hashchange', nghe);
+    return () => { bo = true; clearTimeout(hen); window.removeEventListener('hashchange', nghe); };
   }, []);
 
   /** Chặn bấm hai lần khi yêu cầu trước chưa xong. */
