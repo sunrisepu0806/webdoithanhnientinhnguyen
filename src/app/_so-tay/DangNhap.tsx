@@ -5,6 +5,7 @@ import { ArrowLeft, Circle, CircleAlert, CircleCheck, Eye, EyeOff, FlaskConical,
 import { FANPAGE } from '../_trang-chu/noi-dung';
 import KhuThanhVien, { type BaoCao, type Nguoi } from './KhuThanhVien';
 import XacNhanEmail from './XacNhanEmail';
+import XacNhanOLai from './XacNhanOLai';
 import { BiaHoChieu } from './SoHoChieu';
 import DiemDanhQR from './DiemDanhQR';
 
@@ -299,6 +300,14 @@ export default function DangNhap({ chuDay, chuTay }: { chuDay: string; chuTay: s
       <div className="mx-auto max-w-6xl">{banThu}</div>
       <div className="mx-auto max-w-xl">{baoXong}{loi && <BaoLoi id="loi-dang-nhap">{loi}</BaoLoi>}</div>
       <XacNhanEmail key={nguoi.pendingEmail ?? ''} nguoi={nguoi} chuDay={chuDay} tieuDe={tieuDe} dangGui={dangGui} taiLai={taiLai} dangXuat={() => dangXuat('dang-xuat')} />
+    </div>
+  );
+
+  // Đợt lọc thành viên đang mở: bạn cũ phải trả lời có tiếp tục ở Đội không rồi mới vào khu thành viên
+  if (buoc === 'xong' && nguoi?.hoiOLai) return (
+    <div className="px-4 py-5 sm:px-8 sm:py-8">
+      <div className="mx-auto max-w-6xl">{banThu}</div>
+      <XacNhanOLai key={nguoi.hoiOLai.chon} nguoi={nguoi} hoi={nguoi.hoiOLai} chuDay={chuDay} tieuDe={tieuDe} dangGui={dangGui} taiLai={taiLai} dangXuat={() => dangXuat('dang-xuat')} />
     </div>
   );
 
