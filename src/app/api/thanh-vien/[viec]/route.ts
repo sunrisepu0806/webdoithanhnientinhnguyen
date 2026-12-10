@@ -5,11 +5,11 @@ import { duocThu, traLoi } from '@/lib/thanh-vien-thu';
 const COOKIE = 'tntn_thanh_vien';
 const VIEC: Record<string, string> = {
   'dang-nhap': 'login', toi: 'me', 'dat-mat-khau': 'password', 'doi-mat-khau': 'change', quy: 'fee', 'quy-chon': 'fee-choice', 'quy-size': 'fee-size', 'dang-xuat': 'logout', 'dang-xuat-het': 'logout-all', 'thong-bao': 'notices', 'diem-danh': 'self-checkin',
-  'quen-mat-khau': 'forgot', email: 'email', 'xac-nhan-email': 'confirm-email', anh: 'photo', the: 'card', 'dang-ky-the': 'card-register',
+  'quen-mat-khau': 'forgot', email: 'email', 'xac-nhan-email': 'confirm-email', 'xac-minh-email': 'verify-email', anh: 'photo', the: 'card', 'dang-ky-the': 'card-register',
   tuyen: 'recruit-info', 'tra-cuu-tuyen': 'recruit-lookup', 'xac-nhan-tuyen': 'recruit-confirm',
 };
 // Các việc cần đang đăng nhập
-const CAN_PHIEN = new Set(['quy', 'quy-chon', 'quy-size', 'thong-bao', 'diem-danh', 'email', 'anh', 'the', 'dang-ky-the']);
+const CAN_PHIEN = new Set(['quy', 'quy-chon', 'quy-size', 'thong-bao', 'diem-danh', 'email', 'xac-minh-email', 'anh', 'the', 'dang-ky-the']);
 
 export async function POST(request: Request, { params }: { params: Promise<{ viec: string }> }) {
   const { viec } = await params;
@@ -35,6 +35,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ vie
     : viec === 'diem-danh' ? { ma: vao.ma }
     : viec === 'quen-mat-khau' ? { identifier: vao.ten }
     : viec === 'email' ? { email: vao.email, password: vao.matKhau }
+    : viec === 'xac-minh-email' ? { email: vao.email }
     : viec === 'dang-ky-the' ? { anh: vao.anh, zoom: vao.zoom, x: vao.x, y: vao.y, ghiChu: vao.ghiChu }
     : viec === 'tra-cuu-tuyen' || viec === 'xac-nhan-tuyen' ? { mssv: vao.mssv, ma: vao.ma }
     : viec === 'xac-nhan-email' ? { token: vao.link } : {};
@@ -65,7 +66,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ vie
   if (viec === 'doi-mat-khau') return traLoi({ doiMatKhau: kq.duLieu.changeToken, nho: kq.duLieu.remember });
   if (viec.startsWith('quy')) return traLoi({ phieu: kq.duLieu.phieu });
   if (viec === 'diem-danh') return traLoi({ ketQua: kq.duLieu.ketQua });
-  if (viec === 'email') return traLoi({ daGui: kq.duLieu.pendingEmail });
+  if (viec === 'email' || viec === 'xac-minh-email') return traLoi({ daGui: kq.duLieu.pendingEmail });
   if (viec === 'anh') {
     const anh = typeof kq.duLieu.anh === 'string' ? kq.duLieu.anh : null;
     return traLoi({ anh: anh && `data:${kq.duLieu.loai === 'image/jpeg' ? 'image/jpeg' : 'image/webp'};base64,${anh}` });
