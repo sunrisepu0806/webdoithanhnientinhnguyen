@@ -10,7 +10,7 @@ import DangKyAo, { type DangKy } from './DangKyAo';
 type Khoan = 'ao' | 'day' | 'quy';
 type Phieu = {
   // cachThu: 'thu-cong' là thủ quỹ tự nhận tiền và ghi nhận, không có QR
-  ky: { so: number; ten: string; trangThai: 'nhap' | 'mo' | 'dong'; cachThu: 'sepay' | 'thu-cong' | 'ca-hai'; huongDan: string };
+  ky: { so: number; ten: string; trangThai: 'nhap' | 'mo' | 'dong'; cachThu: 'sepay' | 'thu-cong' | 'ca-hai'; huongDan: string; hanDong?: string };
   loai: 'moi' | 'cu'; khoan: { khoan: Khoan; soTien: number }[]; tong: number; daNop: number; dangKiemTra: boolean;
   dongDu?: boolean; daTich?: Khoan[]; // tổ trưởng tích từng mục đã nộp
   giaMuaThem: { ao: number; day: number } | null; chonDuoc: boolean; ma: string | null;
@@ -116,6 +116,7 @@ export default function QuyThanhVien({ kieu }: { kieu: string }) {
               <p className="font-bold text-[#1f45b5]">Cách nộp</p>
               <p className="whitespace-pre-line">{p.ky.huongDan}</p>
               <p className="mt-2">Tổng cần nộp <strong className="tabular-nums">{tien(p.tong)}</strong>. Nộp cho tổ trưởng của bạn; tổ trưởng nhận tiền mục nào sẽ tích mục đó.</p>
+              {p.ky.hanDong && !daDu(p) && <p className="font-bold text-[#17368f]">Hạn đóng: {p.ky.hanDong.split('-').reverse().join('/')}</p>}
               <p>Nộp đủ các mục thì phiếu chuyển thành Đã đóng đủ.</p>
               {BAN_THU && <p className="font-bold text-[#b42318]">Bản thử: không nộp tiền thật.</p>}
             </div>

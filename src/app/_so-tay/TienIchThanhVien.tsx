@@ -4,7 +4,9 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Award, CalendarPlus, CircleCheck, Clock, FlaskConical, MapPin, QrCode, X } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 
-export type Nguoi = { mssv: string; name: string; group: string; email?: string; pendingEmail?: string };
+export type NhomChat = { ten: string; link: string; ghiChu: string; loai: string };
+export type Nguoi = { mssv: string; name: string; group: string; email?: string; pendingEmail?: string; canXacNhanEmail?: boolean; nhom?: NhomChat[]; hoiOLai?: HoiOLai };
+export type HoiOLai = { dot: { id: string; ten: string; kyMoiTen: string; hanLuc: number }; chon: '' | 'o' | 'roi' };
 export type HoatDong = { date: string; shift?: string; name: string; type: string; units?: number; points: number };
 
 export const soBuoi = (ds: HoatDong[]) => ds.reduce((t, h) => t + (h.units ?? 1), 0);

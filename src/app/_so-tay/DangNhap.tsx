@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { ArrowLeft, Circle, CircleAlert, CircleCheck, Eye, EyeOff, FlaskConical, LoaderCircle, LogIn, MessageCircle } from 'lucide-react';
 import { FANPAGE } from '../_trang-chu/noi-dung';
 import KhuThanhVien, { type BaoCao, type Nguoi } from './KhuThanhVien';
+import XacNhanEmail from './XacNhanEmail';
+import XacNhanOLai from './XacNhanOLai';
 import { BiaHoChieu } from './SoHoChieu';
 import DiemDanhQR from './DiemDanhQR';
 
@@ -290,6 +292,23 @@ export default function DangNhap({ chuDay, chuTay }: { chuDay: string; chuTay: s
     <p className="mb-5 flex items-center gap-2.5 rounded-xl bg-[#fff4d6] px-4 py-3 text-base leading-6 text-[#5c3800]">
       <FlaskConical aria-hidden="true" size={20} className="shrink-0" /> <span><strong>Bản thử trên máy.</strong> Chỉ dùng tài khoản và mật khẩu giả.</span>
     </p>
+  );
+
+  // Thành viên mới chưa xác nhận email: chỉ hiện bước xác nhận, chưa vào khu thành viên
+  if (buoc === 'xong' && nguoi?.canXacNhanEmail) return (
+    <div className="px-4 py-5 sm:px-8 sm:py-8">
+      <div className="mx-auto max-w-6xl">{banThu}</div>
+      <div className="mx-auto max-w-xl">{baoXong}{loi && <BaoLoi id="loi-dang-nhap">{loi}</BaoLoi>}</div>
+      <XacNhanEmail key={nguoi.pendingEmail ?? ''} nguoi={nguoi} chuDay={chuDay} tieuDe={tieuDe} dangGui={dangGui} taiLai={taiLai} dangXuat={() => dangXuat('dang-xuat')} />
+    </div>
+  );
+
+  // Đợt lọc thành viên đang mở: bạn cũ phải trả lời có tiếp tục ở Đội không rồi mới vào khu thành viên
+  if (buoc === 'xong' && nguoi?.hoiOLai) return (
+    <div className="px-4 py-5 sm:px-8 sm:py-8">
+      <div className="mx-auto max-w-6xl">{banThu}</div>
+      <XacNhanOLai key={nguoi.hoiOLai.chon} nguoi={nguoi} hoi={nguoi.hoiOLai} chuDay={chuDay} tieuDe={tieuDe} dangGui={dangGui} taiLai={taiLai} dangXuat={() => dangXuat('dang-xuat')} />
+    </div>
   );
 
   if (buoc === 'xong' && nguoi) return (

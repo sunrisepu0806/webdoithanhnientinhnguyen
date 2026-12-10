@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState, type FormEvent, type ReactNode, type Ref } from 'react';
-import { BookOpen, CalendarClock, CalendarDays, ChevronRight, CircleUserRound, Copy, FileSpreadsheet, IdCard, KeyRound, LayoutDashboard, LogOut, MessageCircle, RefreshCw, Search, Wallet } from 'lucide-react';
+import { BookOpen, CalendarClock, CalendarDays, ChevronRight, CircleUserRound, Copy, ExternalLink, FileSpreadsheet, IdCard, KeyRound, LayoutDashboard, LogOut, MessageCircle, RefreshCw, Search, Users, Wallet } from 'lucide-react';
 import { FANPAGE } from '../_trang-chu/noi-dung';
 import SoHoChieu from './SoHoChieu';
 import QuyThanhVien from './QuyThanhVien';
@@ -10,7 +10,7 @@ import QuetQrDiemDanh from './QuetQrDiemDanh';
 import AnhThanhVien, { useAnhCuaToi } from './AnhThanhVien';
 import EmailThanhVien from './EmailThanhVien';
 import TheThanhVien from './TheThanhVien';
-import { CotMoc, LichMau, MaDiemDanh, MucTieu, ngay, soBuoi, soDiem, taiExcel, taoLichMau, xoaMucTieu, type HoatDong, type Nguoi, type TraLoi } from './TienIchThanhVien';
+import { CotMoc, LichMau, MaDiemDanh, MucTieu, ngay, soBuoi, soDiem, taiExcel, taoLichMau, xoaMucTieu, type HoatDong, type Nguoi, type NhomChat, type TraLoi } from './TienIchThanhVien';
 
 export type { Nguoi };
 export type BaoCao = { totalPoints: number; totalSessions: number; records: HoatDong[] } | null;
@@ -96,6 +96,31 @@ function BaoThieu({ nguoi, nutPhu }: { nguoi: Nguoi; nutPhu: string }) {
         <p role="status" className="mt-2 min-h-6 text-base leading-6 font-semibold text-[#17368f]">{baoLai}</p>
       </form>
     </details>
+  );
+}
+
+/** Link nhóm chat của cả Đội, tổ, ban, mảng của bạn; Ban Chấp hành đặt trong trang quản trị. */
+function NhomCuaBan({ ds, kieu }: { ds: NhomChat[]; kieu: string }) {
+  if (!ds.length) return null;
+  return (
+    <section aria-labelledby="tieu-de-nhom" className="mt-6">
+      <h3 id="tieu-de-nhom" className={`flex items-center gap-2 ${kieu}`}><Users aria-hidden="true" size={22} /> Nhóm của bạn</h3>
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+        {ds.map(n => (
+          <li key={n.link}>
+            <a href={n.link} target="_blank" rel="noopener noreferrer" className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border-2 border-[#c9d6f5] bg-[#f4f7fd] px-4 py-3 hover:border-[#1f45b5] hover:bg-white">
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-[#4a63a8]">{n.loai}</span>
+                <span className="block text-base font-bold break-words text-slate-800">{n.ten}</span>
+                {n.ghiChu && <span className="block text-sm leading-5 text-slate-600">{n.ghiChu}</span>}
+              </span>
+              <ExternalLink aria-hidden="true" size={20} className="shrink-0 text-[#1f45b5]" />
+              <span className="sr-only">(mở trong thẻ mới)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -213,6 +238,7 @@ export default function KhuThanhVien({ chuDay, chuTay, nguoi, baoCao: baoCaoThat
             <button type="button" onClick={() => setMuc('tai-khoan')} className="min-h-11 font-bold underline underline-offset-4">{nguoi.pendingEmail ? 'Gửi lại' : 'Thêm ngay'}</button>
           </div>
         )}
+        {muc === 'tong-quan' && <NhomCuaBan ds={nguoi.nhom ?? []} kieu={h3} />}
         {muc === 'tong-quan' && <ThongBaoThanhVien mssv={nguoi.mssv} kieu={h3} hetPhien={taiLai} />}
         {muc === 'tong-quan' && (trong ?? (
           <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
