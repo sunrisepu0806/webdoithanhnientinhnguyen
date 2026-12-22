@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { CircleAlert, CircleCheck, ScanLine, X } from 'lucide-react';
+import { CircleAlert, CircleCheck, ScanLine, X, ZoomIn } from 'lucide-react';
 import type { Html5Qrcode } from 'html5-qrcode';
+import { docLienTuc, mucZoom } from '@/lib/doc-qr-xa';
 
 // Thành viên mở camera ngay trong khu thành viên, quét QR đang chiếu ở buổi hoạt động.
 // Đọc được mã là điểm danh luôn; lỗi thì cho quét lại.
@@ -32,9 +33,11 @@ const CACH_KHAC = 'bạn mở trang bằng Safari hoặc Chrome (bấm ⋯ rồi
 function KhungCamera({ docDuoc, baoLoi, bungToanManHinh }: { docDuoc: (noiDung: string) => void; baoLoi: (loi: string) => void; bungToanManHinh: () => void }) {
   const id = `quet-qr-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const goiLai = useRef({ docDuoc, baoLoi, bungToanManHinh });
+  const camera = useRef<MediaStreamTrack | null>(null);
+  const [zoom, setZoom] = useState<{ min: number; max: number; step: number; dang: number } | null>(null);
   useEffect(() => { goiLai.current = { docDuoc, baoLoi, bungToanManHinh }; }, [docDuoc, baoLoi, bungToanManHinh]);
   useEffect(() => {
-    let huy = false, may: Html5Qrcode | null = null;
+    let huy = false, may: Html5Qrcode | null = null, dungDoc = () => {};
     (async () => {
       if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
         return goiLai.current.baoLoi('Trình duyệt này không cho dùng camera. Hãy mở trang bằng Chrome hoặc Safari, hoặc quét bằng ứng dụng Camera của điện thoại.');
@@ -54,23 +57,44 @@ function KhungCamera({ docDuoc, baoLoi, bungToanManHinh }: { docDuoc: (noiDung: 
       };
       try {
         await may.start({ facingMode: 'environment' }, {
-          fps: 10, qrbox: (w, h) => { const c = Math.floor(Math.min(w, h) * 0.75); return { width: c, height: c }; },
+          fps: 10,
+          // Xin hình nét hơn mặc định (thường chỉ 640 × 480) để đọc được QR chiếu ở xa
+          videoConstraints: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
+          qrbox: (w, h) => { const c = Math.floor(Math.min(w, h) * 0.75); return { width: c, height: c }; },
         }, text => { if (!huy) goiLai.current.docDuoc(text); }, () => {});
+        const video = document.getElementById(id)?.querySelector('video');
+        if (huy || !video) return;
+        dungDoc = docLienTuc(video, text => { if (!huy) goiLai.current.docDuoc(text); });
+        const track = (video.srcObject as MediaStream | null)?.getVideoTracks()[0];
+        const muc = mucZoom(track);
+        if (track && muc) { camera.current = track; setZoom({ ...muc, dang: muc.min }); }
       } catch (e) { if (!huy) goiLai.current.baoLoi(loiCamera(e)); }
       finally { HTMLMediaElement.prototype.play = phat; }
     })();
     return () => {
       huy = true;
+      dungDoc();
+      camera.current = null;
       const m = may;
       if (m) void (async () => { try { if (m.isScanning) await m.stop(); } catch { /* đã dừng */ } try { m.clear(); } catch { /* đã gỡ */ } })();
     };
   }, [id]);
   // Ô của thư viện phải cao đúng bằng video: lớp tối quanh khung quét phủ cả ô nhưng tính theo chiều cao video,
   // nên ép ô vuông thì webcam khung ngang bị lệch khung. Ô ngoài giữ chỗ lúc camera chưa lên.
+  function phongTo(muc: number) {
+    setZoom(z => z && { ...z, dang: muc });
+    camera.current?.applyConstraints({ advanced: [{ zoom: muc } as MediaTrackConstraintSet] }).catch(() => setZoom(null));
+  }
   return (
-    <div className="grid min-h-48 place-items-center overflow-hidden rounded-2xl bg-slate-900">
-      <div id={id} className="w-full" />
-    </div>
+    <>
+      <div className="grid min-h-48 place-items-center overflow-hidden rounded-2xl bg-slate-900">
+        <div id={id} className="w-full" />
+      </div>
+      {zoom && <label className="mt-3 flex min-h-11 items-center gap-3 text-base font-semibold text-[#1f45b5]">
+        <ZoomIn aria-hidden="true" size={22} className="shrink-0" /> Phóng to
+        <input type="range" min={zoom.min} max={zoom.max} step={zoom.step} value={zoom.dang} onChange={e => phongTo(Number(e.target.value))} className="min-w-0 flex-1 accent-[#1f45b5]" />
+      </label>}
+    </>
   );
 }
 
@@ -120,7 +144,7 @@ export default function QuetQrDiemDanh({ chuDay, xongThi, hetPhien }: { chuDay: 
           {nhacApp && quet && <p className="mt-3 rounded-xl bg-[#fff4d6] px-4 py-3 text-base leading-6 text-[#5c3800]">Bạn đang mở trang trong ứng dụng khác nên camera có thể bung ra toàn màn hình. Nếu vậy, {CACH_KHAC}</p>}
           {mo && quet && <div className="mt-4"><KhungCamera docDuoc={t => void docDuoc(t)} baoLoi={m => { setQuet(false); setLoi(m); }}
             bungToanManHinh={() => { setQuet(false); setLoi('Trình duyệt này mở camera ra toàn màn hình nên không quét trong trang được. Thay vào đó, ' + CACH_KHAC); }} /></div>}
-          {quet && <p className="mt-3 text-base leading-6 text-slate-700">Đưa QR đang chiếu ở buổi hoạt động vào giữa khung. Đọc được mã là điểm danh luôn.</p>}
+          {quet && <p className="mt-3 text-base leading-6 text-slate-700">Đưa QR đang chiếu ở buổi hoạt động vào giữa khung. Đọc được mã là điểm danh luôn. Ngồi xa thì giữ yên máy hoặc phóng to nếu máy có thanh kéo.</p>}
           <div role="status" aria-live="polite">
             {dang && <p className="mt-4 text-lg font-semibold text-slate-700">Đang điểm danh…</p>}
             {kq && (
